@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "marketlens"
+version = "0.1.0"
+description = "MarketLens: SEC EDGAR data pipeline, ML and research assistant"
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.31",      # talk to the SEC web APIs
+    "python-dotenv>=1.0",  # read secrets from a .env file
+    "pyyaml>=6.0",         # read configs/universe.yaml
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",         # run automated tests
+    "ruff>=0.5",           # check code style
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100

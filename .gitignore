@@ -1,0 +1,14 @@
+# secrets and local data never go to GitHub
+.env
+data/
+# python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
