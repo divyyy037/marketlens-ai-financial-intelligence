@@ -1,6 +1,13 @@
 # Which companies MarketLens follows, and which filing types we care about.
 tickers: [AAPL, MSFT, NVDA, TSLA, AMZN, WMT, KO, JNJ, XOM, CAT]
 
+# Some companies changed their SEC registration number (CIK). ExxonMobil moved to a new holding
+# company on 1 Jul 2026 (new CIK 0002115436, which the SEC ticker list now returns), while all
+# older filings, including every 10-K before 2026, sit under the old Exxon Mobil Corp CIK.
+# Listing the old CIK here makes sure the history is not lost.
+extra_ciks:
+  XOM: ["0000034088"]
+
 # 10-K = annual report, 10-Q = quarterly report, 8-K = current event report.
 # "/A" means an amendment to an earlier filing.
 forms: ["10-K", "10-Q", "8-K", "10-K/A", "10-Q/A", "8-K/A"]

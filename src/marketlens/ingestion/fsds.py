@@ -94,6 +94,7 @@ def main() -> int:
     paths = download_quarters(client, quarters_between(args.start, args.end), dest, args.force)
     if args.summarize:
         ciks = set(resolve_ciks(client, settings.tickers).values())
+        ciks |= {c for extra in settings.extra_ciks.values() for c in extra}
         print(f"{'quarter':8} {'sub_rows':>9} {'ours':>6} {'num_rows':>11} {'ours':>9}")
         for p in paths:
             s = summarize_quarter(p, ciks)

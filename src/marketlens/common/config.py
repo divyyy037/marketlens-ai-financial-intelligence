@@ -6,7 +6,7 @@ Choices (companies, form types) come from configs/universe.yaml.
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
@@ -23,6 +23,7 @@ class Settings:
     tickers: list[str]
     forms: list[str]
     poll_interval_seconds: int = 120
+    extra_ciks: dict[str, list[str]] = field(default_factory=dict)  # older CIKs of the same company
     min_request_interval: float = 0.2  # 5 requests/second; the SEC allows 10
 
     @property
@@ -50,4 +51,6 @@ def load_settings(config_path: Path | None = None) -> Settings:
         tickers=[t.upper() for t in cfg["tickers"]],
         forms=list(cfg["forms"]),
         poll_interval_seconds=int(cfg.get("poll_interval_seconds", 120)),
+        extra_ciks={t.upper(): [str(c).zfill(10) for c in ciks]
+                    for t, ciks in (cfg.get("extra_ciks") or {}).items()},
     )

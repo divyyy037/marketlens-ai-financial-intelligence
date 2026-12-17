@@ -11,12 +11,18 @@ dependencies = [
     "requests>=2.31",      # talk to the SEC web APIs
     "python-dotenv>=1.0",  # read secrets from a .env file
     "pyyaml>=6.0",         # read configs/universe.yaml
+    "pandas>=2.2",         # tables in Python (prices)
+    "yfinance>=0.2.40",    # daily prices from Yahoo Finance (personal/research use only)
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",         # run automated tests
     "ruff>=0.5",           # check code style
+]
+
+spark = [
+    "pyspark>=3.5",        # optional: run the Spark tests locally (needs Java 17 or 21)
 ]
 
 [tool.setuptools.packages.find]
@@ -28,3 +34,4 @@ pythonpath = ["src"]
 
 [tool.ruff]
 line-length = 100
+extend-exclude = ["notebooks"]  # Databricks notebooks use names (spark, display) that only exist there

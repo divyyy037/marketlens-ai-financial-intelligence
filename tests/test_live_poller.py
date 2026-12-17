@@ -123,3 +123,17 @@ def test_loop_runs_requested_cycles_and_sleeps_between(tmp_path):
     poller.run_loop(interval=60, max_cycles=3)
     assert len(client.calls) == 3
     assert sleeps == [60, 60]  # sleeps between cycles, not after the last
+
+
+def test_export_universe_csv(tmp_path):
+    from marketlens.ingestion.universe import export_universe_csv
+
+    class Client:
+        def get_json(self, url):
+            return {"0": {"cik_str": 320193, "ticker": "AAPL", "title": "Apple"},
+                    "1": {"cik_str": 789019, "ticker": "MSFT", "title": "Microsoft"}}
+
+    path = export_universe_csv(Client(), ["AAPL", "MSFT", "NOPE"], tmp_path / "u.csv",
+                               extra_ciks={"MSFT": ["0000000005"]})
+    assert path.read_text().splitlines() == [
+        "ticker,cik", "AAPL,0000320193", "MSFT,0000789019", "MSFT,0000000005"]
