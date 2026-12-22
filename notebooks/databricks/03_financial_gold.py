@@ -48,7 +48,8 @@ display(gold.orderBy("ticker", "period", "filed", "qtrs"))
 CREATE_TABLE = False
 if CREATE_TABLE:
     validate_gold(gold, expected)
-    gold.write.format("delta").mode("errorifexists").saveAsTable(target)
+    gold.createOrReplaceTempView("financial_preview")
+    spark.sql(f"CREATE TABLE {target} USING DELTA AS SELECT * FROM financial_preview")
     print(target, spark.table(target).count(), "rows saved")
 else:
     print("Preview only. No Delta table written.")
