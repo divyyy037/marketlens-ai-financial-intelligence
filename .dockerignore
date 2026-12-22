@@ -1,0 +1,6 @@
+**
+!pyproject.toml
+!src/marketlens/__init__.py
+!src/marketlens/api/*.py
+!src/marketlens/pipeline/__init__.py
+!src/marketlens/pipeline/load_financial_gold.py

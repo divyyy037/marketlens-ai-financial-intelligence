@@ -18,5 +18,23 @@ services:
       retries: 24
       start_period: 30s
 
+  api:
+    build: .
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Run scripts/setup_mysql.py}
+    ports:
+      - "127.0.0.1:${API_PORT:-8001}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/db', timeout=5)"]
+      interval: 15s
+      timeout: 7s
+      retries: 4
+      start_period: 10s
+
 volumes:
   mysql_data:

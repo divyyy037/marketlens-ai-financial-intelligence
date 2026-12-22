@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import os
 import re
 from datetime import date
 from decimal import Decimal, InvalidOperation
@@ -116,9 +117,9 @@ def read_export(path):
 def connect():
     import mysql.connector
 
-    cfg = dotenv_values(ROOT / ".env")
+    cfg = {**dotenv_values(ROOT / ".env"), **os.environ}
     return mysql.connector.connect(
-        host="127.0.0.1",
+        host=cfg.get("MYSQL_HOST", "127.0.0.1"),
         port=int(cfg.get("MYSQL_PORT", "3307")),
         database="marketlens",
         user="marketlens_app",
