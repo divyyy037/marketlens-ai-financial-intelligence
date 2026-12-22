@@ -1,0 +1,74 @@
+name: MarketLens CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: marketlens-ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python, FastAPI and Spark
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install Python dependencies
+        run: python -m pip install -e ".[dev,api,spark]"
+      - name: Check Python code
+        run: ruff check src tests scripts
+      - name: Run Python tests
+        run: python -m pytest -q -rs
+
+  frontend:
+    name: React tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  docker:
+    name: Compose and Docker images
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Compose requires these placeholders. No database is started.
+      MYSQL_PASSWORD: ci-placeholder
+      MYSQL_ROOT_PASSWORD: ci-root-placeholder
+    steps:
+      - uses: actions/checkout@v6
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+      - name: Build FastAPI and Nginx images
+        run: docker compose build api frontend
+      - name: Check API imports
+        run: docker compose run --rm --no-deps api python -c "from marketlens.api.main import app"
+      - name: Validate Nginx configuration
+        run: docker compose run --rm --no-deps frontend nginx -t

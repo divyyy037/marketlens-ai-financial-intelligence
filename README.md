@@ -57,3 +57,18 @@ on the Compose network. Browser code uses relative URLs and needs no database pa
 For a new database, start MySQL alone, load the Gold data and create the views
 before bringing up the full stack. The frontend health check verifies static
 HTML. Use the company JSON link to check database connectivity through Nginx.
+
+## Continuous integration
+
+[MarketLens CI](.github/workflows/ci.yml) runs on branch pushes and pull requests
+where the workflow is present. Open GitHub Actions, choose the run for the
+commit you pushed and expand any failed step to read the first error.
+
+- Python installs the dev, api and spark extras with Python 3.12 and Java 17,
+  runs Ruff and executes pytest. Local pytest can skip Spark coverage without PySpark.
+- React installs from frontend/package-lock.json, runs Vitest and builds the dashboard.
+- Docker validates Compose, builds both application images, imports FastAPI and
+  checks Nginx syntax. It uses placeholder values and never starts MySQL.
+
+No local .env file, financial CSV, Databricks account or deployment credentials
+are required. These checks do not deploy or publish images.
