@@ -19,9 +19,6 @@ DATASETS = {
 
 def select_dataset(dbutils, layer):
     widgets = dbutils.widgets
-    widgets.dropdown("profile", "Divyansh", list(DATASETS), "1. Dataset")
-    actions = [f"Run {layer} for {name}" for name in DATASETS]
-    widgets.dropdown("action", "Preview", ["Preview", *actions], "2. Action")
     name = widgets.get("profile")
     dataset = DATASETS[name]
     print("Dataset:", name, "| Volume:", dataset.volume)

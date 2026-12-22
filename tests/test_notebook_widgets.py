@@ -1,3 +1,4 @@
+import ast
 import runpy
 from pathlib import Path
 from unittest.mock import Mock
@@ -6,6 +7,23 @@ import pytest
 
 FOLDER = Path(__file__).parents[1] / "notebooks" / "databricks"
 select_dataset = runpy.run_path(str(FOLDER / "marketlens_widgets.py"))["select_dataset"]
+
+
+@pytest.mark.parametrize("file,layer", [
+    ("01_bronze", "Bronze"), ("02_silver", "Silver"), ("03_financial_gold", "Financial Gold"),
+])
+def test_first_cell_only_registers_widgets(file, layer):
+    cell = (FOLDER / f"{file}.py").read_text(encoding="utf8").split("# COMMAND ----------")[1]
+    profile, action, preview = ast.parse(cell).body
+    for statement in (profile, action):
+        assert ast.unparse(statement.value.func) == "dbutils.widgets.dropdown"
+    assert [ast.literal_eval(arg) for arg in profile.value.args[:3]] == [
+        "profile", "Divyansh", ["Divyansh", "Kunal"],
+    ]
+    assert [ast.literal_eval(arg) for arg in action.value.args[:3]] == ["action", "Preview", [
+        "Preview", f"Run {layer} for Divyansh", f"Run {layer} for Kunal",
+    ]]
+    assert ast.unparse(preview.value.func) == "print"
 
 
 @pytest.mark.parametrize("layer", ["Bronze", "Silver", "Financial Gold"])

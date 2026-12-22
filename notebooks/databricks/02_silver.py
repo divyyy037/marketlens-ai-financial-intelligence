@@ -6,6 +6,16 @@
 # MAGIC this notebook just runs it. Silver tables are rebuilt from Bronze every time, so re-running is safe.
 
 # COMMAND ----------
+# Run this cell alone to show the dropdowns without starting the pipeline.
+dbutils.widgets.dropdown("profile", "Divyansh", ["Divyansh", "Kunal"], "1. Dataset")
+dbutils.widgets.dropdown(
+    "action", "Preview",
+    ["Preview", "Run Silver for Divyansh", "Run Silver for Kunal"],
+    "2. Action",
+)
+print("Dataset:", dbutils.widgets.get("profile"), "| Action:", dbutils.widgets.get("action"))
+
+# COMMAND ----------
 import os
 import sys
 
