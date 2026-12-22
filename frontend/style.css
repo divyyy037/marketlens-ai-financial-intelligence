@@ -1,0 +1,149 @@
+@import "tailwindcss";
+body {
+  background: #f3f6f9;
+  color: #172f49;
+  font:
+    14px "Inter Variable",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.wrap {
+  width: min(1150px, 94%);
+  margin: auto;
+}
+header {
+  background: #10263d;
+  color: white;
+  padding: 19px 0;
+}
+article,
+select {
+  background: white;
+  border: 1px solid #dce5ed;
+  border-radius: 14px;
+  padding: clamp(12px, 2vw, 23px);
+}
+button,
+select {
+  cursor: pointer;
+}
+select {
+  padding: 10px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+h1 {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+small {
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #087765;
+}
+h2 {
+  font-size: 18px;
+  font-weight: 650;
+  margin-bottom: 5px;
+}
+p,
+th {
+  color: #53677b;
+  font-size: 13px;
+}
+table {
+  width: 100%;
+  white-space: nowrap;
+  text-align: right;
+  margin-top: 12px;
+}
+td,
+th {
+  padding: 13px 10px;
+  border-bottom: 1px solid #e6ecf1;
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+}
+tbody tr:hover {
+  background: #edf6fa;
+}
+article {
+  box-shadow: 0 3px 9px #112d4806;
+}
+.symbol,
+.refresh,
+input {
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.symbol {
+  vertical-align: middle;
+  background: #d4efe9;
+  color: #07594e;
+  letter-spacing: 0.5px;
+}
+.refresh {
+  border: 1px solid #ffffff45;
+}
+.refresh:hover {
+  background: #ffffff19;
+}
+input {
+  border: 1px solid #cdd9e4;
+  max-width: 100%;
+}
+.metric svg {
+  color: #087765;
+}
+.metric strong {
+  display: block;
+  font-size: clamp(19px, 3vw, 31px);
+  letter-spacing: -0.04em;
+  margin: 9px 0;
+}
+.metric:first-child {
+  background: linear-gradient(120deg, #12344c, #075e60);
+  color: white;
+}
+.metric:first-child p,
+.metric:first-child svg {
+  color: #c4f4ed;
+}
+.rank {
+  display: grid;
+  grid-template-columns: 25px 55px 1fr 72px;
+  align-items: center;
+  padding: 8px;
+  margin: 5px -8px 0;
+  border-radius: 7px;
+}
+.rank[aria-current="true"] {
+  background: #dcf6ef;
+  color: #07594e;
+  font-weight: 700;
+}
+th {
+  background: #f5f8fb;
+}
+:focus-visible {
+  outline: 3px solid #119785;
+  outline-offset: 2px;
+}
+@media (max-width: 480px) {
+  .metric svg {
+    display: none;
+  }
+  .metric p {
+    font-size: 12px;
+  }
+  .wrap {
+    width: 93%;
+  }
+  h1 {
+    font-size: 26px;
+  }
+}
