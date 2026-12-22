@@ -28,3 +28,32 @@ The API health check needs the financial views. For a fresh database, first run
 [the view setup](docs/financial_views.md). Rebuild after Python edits with
 `docker compose up -d --build api`. Inspect logs with `docker compose logs --tail 50 api`.
 Use `docker compose stop` to stop both services while retaining the database.
+
+## Run the React dashboard with Nginx
+
+Start Docker Desktop and open a PowerShell terminal at the repository root.
+The database must contain the financial views described above.
+
+1. Run `docker compose up -d --build` to build and start the three services.
+2. Run `docker compose ps` and wait for all three services to become healthy.
+3. Open [MarketLens](http://127.0.0.1:8080/) and select Trends.
+4. Check [company JSON](http://127.0.0.1:8080/api/v1/companies) to verify the proxy.
+
+The build stage uses Node to install the locked npm dependencies and run Vite.
+Only the generated dist files and server configuration go into the Nginx image.
+Windows port 8080 maps to container port 80. Set FRONTEND_PORT in the root
+.env if the default port is occupied. Nginx sends /api/ requests to api:8000
+on the Compose network. Browser code uses relative URLs and needs no database password.
+
+| Task | Command from repository root |
+| --- | --- |
+| Start after a restart | `docker compose up -d` |
+| Publish React or Nginx edits locally | `docker compose up -d --build frontend` |
+| Check Nginx configuration | `docker compose exec frontend nginx -t` |
+| Diagnose a failed request | `docker compose logs --tail 40 frontend api` |
+| Stop services and retain the database | `docker compose stop` |
+| Edit React with hot reload | `npm.cmd --prefix frontend run dev` |
+
+For a new database, start MySQL alone, load the Gold data and create the views
+before bringing up the full stack. The frontend health check verifies static
+HTML. Use the company JSON link to check database connectivity through Nginx.
