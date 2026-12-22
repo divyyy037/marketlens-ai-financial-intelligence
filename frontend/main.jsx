@@ -1,3 +1,5 @@
+import { Navigation, Theme, usePage } from "./components/Navigation";
+import { Compare, Details, Trends } from "./components/Analysis";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ChartNoAxesCombined, RefreshCw, CalendarDays } from "lucide-react";
@@ -17,6 +19,7 @@ async function get(path, signal) {
 }
 
 function App() {
+  const page = usePage();
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
   const [ticker, choose] = useState("AAPL");
@@ -67,39 +70,60 @@ function App() {
             <RefreshCw size={16} />
             Refresh
           </button>
+          <Theme />
         </div>
       </header>
-      <main className="wrap py-8">
-        {error ? (
-          <p role="alert">
-            Could not load financials. Check Docker and the API on port 8001,
-            then click Refresh.
-          </p>
-        ) : !data ? (
-          <p role="status">Loading financials…</p>
-        ) : !data.latest.length ? (
-          <p>No financial records available.</p>
-        ) : (
-          <Dashboard
-            {...data}
-            period={period}
-            setPeriod={setPeriod}
-            select={select}
-          />
-        )}
-      </main>
+      <div className="shell">
+        <Navigation page={page} />
+        <main className="min-w-0 py-6">
+          {error ? (
+            <p role="alert">
+              Could not load financials. Check Docker and the API on port 8001,
+              then click Refresh.
+            </p>
+          ) : !data ? (
+            <p role="status">Loading financials…</p>
+          ) : !data.latest.length ? (
+            <p>No financial records available.</p>
+          ) : (
+            <Dashboard
+              page={page}
+              {...data}
+              period={period}
+              setPeriod={setPeriod}
+              select={select}
+            />
+          )}
+        </main>
+      </div>
     </>
   );
 }
 
-function Dashboard({ latest, ranks, history, period, setPeriod, select }) {
+function Dashboard({
+  page,
+  latest,
+  ranks,
+  history,
+  period,
+  setPeriod,
+  select,
+}) {
   const row = history.find((r) => r.period === period) ?? history[0];
   const peers = ranks.filter((r) => r.period === row.period);
+  function openCompany(ticker) {
+    select(ticker);
+    location.hash = "details";
+  }
+  if (page === "companies")
+    return <CompanyTable latest={latest} row={row} select={openCompany} />;
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
-          <small>COMPANY OVERVIEW</small>
+          <small>
+            {page === "overview" ? "COMPANY OVERVIEW" : page.toUpperCase()}
+          </small>
           <h1>
             {names[row.ticker] ?? row.ticker}{" "}
             <span className="symbol">{row.ticker}</span>
@@ -115,62 +139,74 @@ function Dashboard({ latest, ranks, history, period, setPeriod, select }) {
               <option key={r.ticker}>{r.ticker}</option>
             ))}
           </select>
-          <label className="flex items-center gap-2">
-            <CalendarDays size={18} />
-            <select
-              aria-label="Quarter end"
-              value={row.period}
-              onChange={(e) => setPeriod(e.target.value)}
-            >
-              {history.map((r) => (
-                <option key={r.period} value={r.period}>
-                  {date(r.period)}
-                </option>
-              ))}
-            </select>
-          </label>
+          {page !== "trends" && (
+            <label className="flex items-center gap-2">
+              <CalendarDays size={18} />
+              <select
+                aria-label="Quarter end"
+                value={row.period}
+                onChange={(e) => setPeriod(e.target.value)}
+              >
+                {history.map((r) => (
+                  <option key={r.period} value={r.period}>
+                    {date(r.period)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
       </div>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <MetricCard
-          label="Revenue"
-          value={fmt(row.revenue, "B")}
-          icon={Banknote}
-          detail={fmt(row.revenue_growth_yoy_pct) + " YoY"}
-        />
-        <MetricCard
-          label="Net income"
-          value={fmt(row.net_income, "B")}
-          icon={Landmark}
-          detail={fmt(row.net_income_growth_yoy_pct) + " YoY"}
-          negative={row.net_income < 0}
-        />
-        <MetricCard
-          label="Net margin"
-          value={fmt(row.net_margin_pct)}
-          icon={Percent}
-          detail={"ROE " + fmt(row.roe_pct)}
-          negative={row.net_margin_pct < 0}
-        />
-        <MetricCard
-          label="Free cash flow"
-          value={fmt(row.free_cash_flow, "B")}
-          icon={Wallet}
-          detail={
-            row.fcf_source === "derived"
-              ? "Derived inputs"
-              : row.fcf_source === "missing"
-                ? "Missing inputs"
-                : "Reported inputs"
-          }
-          negative={row.free_cash_flow < 0}
-        />
-      </div>
-      <div className="grid lg:grid-cols-2 gap-4 my-4">
-        <PerformanceChart history={history} />
-        <MarginRanking peers={peers} row={row} />
-      </div>
-      <CompanyTable latest={latest} row={row} select={select} />
+      {page === "trends" ? (
+        <Trends history={history} />
+      ) : page === "compare" ? (
+        <Compare row={row} peers={peers} />
+      ) : page === "details" ? (
+        <Details row={row} />
+      ) : (
+        <>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <MetricCard
+              label="Revenue"
+              value={fmt(row.revenue, "B")}
+              icon={Banknote}
+              detail={fmt(row.revenue_growth_yoy_pct) + " YoY"}
+            />
+            <MetricCard
+              label="Net income"
+              value={fmt(row.net_income, "B")}
+              icon={Landmark}
+              detail={fmt(row.net_income_growth_yoy_pct) + " YoY"}
+              negative={row.net_income < 0}
+            />
+            <MetricCard
+              label="Net margin"
+              value={fmt(row.net_margin_pct)}
+              icon={Percent}
+              detail={"ROE " + fmt(row.roe_pct)}
+              negative={row.net_margin_pct < 0}
+            />
+            <MetricCard
+              label="Free cash flow"
+              value={fmt(row.free_cash_flow, "B")}
+              icon={Wallet}
+              detail={
+                row.fcf_source === "derived"
+                  ? "Derived inputs"
+                  : row.fcf_source === "missing"
+                    ? "Missing inputs"
+                    : "Reported inputs"
+              }
+              negative={row.free_cash_flow < 0}
+            />
+          </div>
+          <div className="grid lg:grid-cols-2 gap-4 my-4">
+            <PerformanceChart history={history} />
+            <MarginRanking peers={peers} row={row} />
+          </div>
+          <CompanyTable latest={latest} row={row} select={openCompany} />
+        </>
+      )}
       <p className="mt-4">
         Source · MarketLens Financial Gold · Quarterly returns · A dash
         indicates missing data.

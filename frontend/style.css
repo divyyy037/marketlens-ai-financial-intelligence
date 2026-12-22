@@ -147,3 +147,127 @@ th {
     font-size: 26px;
   }
 }
+.shell {
+  width: min(1390px, 95%);
+  margin: auto;
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 24px;
+}
+header .wrap {
+  width: min(1390px, 95%);
+}
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 28px;
+}
+nav a,
+.export {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px;
+  border-radius: 9px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+nav a:hover {
+  background: #11978522;
+}
+nav a[aria-current],
+.export {
+  background: #087568;
+  color: white;
+}
+.export:disabled {
+  opacity: 0.6;
+}
+.skeleton {
+  padding: 20px;
+  min-height: 340px;
+  border-radius: 14px;
+  background: linear-gradient(
+    #97afbd30 35%,
+    transparent 35% 40%,
+    #97afbd30 40%
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton {
+    animation: pulse 1s infinite alternate;
+  }
+}
+@keyframes pulse {
+  to {
+    opacity: 0.4;
+  }
+}
+@media (max-width: 1100px) {
+  .shell {
+    display: block;
+  }
+  nav {
+    flex-direction: row;
+    overflow: auto;
+    padding-top: 14px;
+  }
+  nav a {
+    padding: 10px;
+  }
+}
+.night {
+  color-scheme: dark;
+}
+.night body {
+  background: #0b1625;
+  color: #e6edf5;
+}
+.night :is(article, select, input) {
+  background: #142538;
+  border-color: #32455b;
+}
+.night :is(p, th) {
+  color: #b4c6d9;
+}
+.night th,
+.night tbody tr:hover {
+  background: #20364c;
+}
+.night :is(td, th) {
+  border-color: #2b4057;
+}
+.night :is(.bg-teal-50, .rank[aria-current="true"]) {
+  background: #14464a;
+  color: #c1fff0;
+}
+.night :is(small, .metric svg, .text-teal-700, .text-teal-800) {
+  color: #64dfc9;
+}
+.night .text-red-700 {
+  color: #ff9996;
+}
+.night .recharts-cartesian-axis-tick-value {
+  fill: #c3d5e7;
+}
+.night .recharts-default-tooltip {
+  color: #10263d;
+}
+.night .recharts-default-tooltip p {
+  color: #10263d;
+}
+.night .recharts-bar:first-of-type path {
+  fill: #86acdf;
+}
+.night .recharts-cartesian-grid line {
+  stroke: #35465a;
+}
+@media (max-width: 420px) {
+  header .refresh {
+    padding: 7px;
+  }
+  header .wrap {
+    gap: 6px;
+  }
+}

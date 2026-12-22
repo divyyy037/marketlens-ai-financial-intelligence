@@ -2,22 +2,60 @@ import { useState } from "react";
 import { fmt, date, names } from "../format";
 export default function CompanyTable({ latest, row, select }) {
   const [query, setQuery] = useState("");
-  const matches = latest.filter((r) =>
-    (r.ticker + " " + (names[r.ticker] ?? ""))
-      .toLowerCase()
-      .includes(query.trim().toLowerCase()),
-  );
+  const [order, setOrder] = useState({ key: "ticker", dir: 1 });
+  const columns = [
+    "ticker",
+    "period",
+    "revenue",
+    "revenue_growth_yoy_pct",
+    "roa_pct",
+    "roe_pct",
+    "current_ratio",
+    "free_cash_flow",
+  ];
+  function download() {
+    const csv = [
+      columns.join(","),
+      ...matches.map((r) => columns.map((k) => r[k] ?? "").join(",")),
+    ].join("\r\n");
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    link.download = "marketlens-latest.csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+  const matches = latest
+    .filter((r) =>
+      (r.ticker + " " + (names[r.ticker] ?? ""))
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+    )
+    .sort((a, b) => {
+      const x = a[order.key],
+        y = b[order.key];
+      if (x == null || y == null) return Number(x == null) - Number(y == null);
+      return order.dir * (typeof x === "string" ? x.localeCompare(y) : x - y);
+    });
   return (
     <article>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2>Company comparison</h2>
-        <input
-          type="search"
-          placeholder="Search company or ticker"
-          aria-label="Search companies"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
+        <div className="flex flex-wrap gap-2">
+          <input
+            type="search"
+            placeholder="Search company or ticker"
+            aria-label="Search companies"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <button
+            className="export"
+            disabled={!matches.length}
+            onClick={download}
+          >
+            Export CSV
+          </button>
+        </div>
       </div>
       {!matches.length && <p role="status">No companies match this search.</p>}
       <p>
@@ -36,9 +74,18 @@ export default function CompanyTable({ latest, row, select }) {
                 "ROE",
                 "Current ratio",
                 "Free cash flow",
-              ].map((h) => (
-                <th key={h}>{h}</th>
-              ))}
+              ].map((h, index) => {
+                const key = columns[index];
+                const active = order.key === key;
+                const direction = order.dir === 1 ? "ascending" : "descending";
+                return (
+                  <th key={key} aria-sort={active ? direction : "none"}>
+                    <button onClick={() => setOrder({key, dir: active ? -order.dir : -1})}>
+                      {h} <span aria-hidden="true">{active ? (order.dir === 1 ? "↑" : "↓") : "↕"}</span>
+                    </button>
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>
