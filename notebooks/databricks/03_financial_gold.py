@@ -29,8 +29,17 @@ gold.createOrReplaceTempView("financial_preview")
 display(spark.sql("""
     SELECT qtrs, duration, COUNT(*) AS periods, COUNT(net_margin_pct) AS net_margins,
            COUNT(current_ratio) AS liquidity_ratios, COUNT(free_cash_flow) AS cash_flows,
-           COUNT(candidate_gross_profit) AS estimates
+           COUNT(candidate_gross_profit) AS estimates,
+           SUM(CASE WHEN fcf_source = 'derived' THEN 1 ELSE 0 END) AS derived_fcf,
+           COUNT(roa_pct) AS roa_rows, COUNT(roe_pct) AS roe_rows,
+           COUNT(revenue_growth_yoy_pct) AS revenue_growth_rows,
+           COUNT(net_income_growth_yoy_pct) AS income_growth_rows
     FROM financial_preview GROUP BY qtrs, duration ORDER BY qtrs
+"""))
+display(spark.sql("""
+    SELECT ticker, fy, fp, period, fcf_source, free_cash_flow,
+           roa_pct, roe_pct, revenue_growth_yoy_pct, net_income_growth_yoy_pct
+    FROM financial_preview WHERE qtrs = 1 ORDER BY ticker, period
 """))
 display(gold.orderBy("ticker", "period", "filed", "qtrs"))
 
