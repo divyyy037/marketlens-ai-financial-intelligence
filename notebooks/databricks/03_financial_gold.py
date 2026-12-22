@@ -8,6 +8,11 @@
 import sys
 from pathlib import Path
 
+from marketlens_widgets import select_dataset
+
+dataset = select_dataset(dbutils, "Financial Gold")
+table = dataset.table
+
 if Path("financial_gold.py").is_file():
     # Manual upload: put the Python module beside this notebook.
     sys.path.insert(0, str(Path.cwd()))
@@ -16,14 +21,13 @@ else:
     sys.path.insert(0, str(Path.cwd().parents[1] / "src"))
     from marketlens.pipeline.financial_gold import build_financial_gold, validate_gold
 
-schema = "workspace.default"
-target = f"{schema}.gold_financial_ratios"
+target = table("gold_financial_ratios")
 gold = build_financial_gold(
-    spark.table(f"{schema}.silver_metrics"), spark.table(f"{schema}.silver_facts")
+    spark.table(table("silver_metrics")), spark.table(table("silver_facts"))
 )
 
 # COMMAND ----------
-expected = {r.ticker for r in spark.table(f"{schema}.bronze_universe").select("ticker").collect()}
+expected = {r.ticker for r in spark.table(table("bronze_universe")).select("ticker").collect()}
 validate_gold(gold, expected)
 gold.createOrReplaceTempView("financial_preview")
 display(spark.sql("""

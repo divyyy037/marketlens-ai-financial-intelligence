@@ -15,17 +15,17 @@ import zipfile
 
 from pyspark.sql import functions as F
 
-# CHANGE THESE if your catalog or schema has different names (see Catalog in the sidebar).
+from marketlens_widgets import select_dataset
+
+dataset = select_dataset(dbutils, "Bronze")
 CATALOG = "workspace"
 SCHEMA = "default"
-VOLUME = "marketlens"
+VOLUME = dataset.volume
 
 BASE = f"/Volumes/{CATALOG}/{SCHEMA}/{VOLUME}"
 
 
-def table(name: str) -> str:
-    """Full three-part table name: catalog.schema.table"""
-    return f"{CATALOG}.{SCHEMA}.{name}"
+table = dataset.table
 
 
 # COMMAND ----------

@@ -9,12 +9,11 @@
 import os
 import sys
 
-CATALOG = "workspace"   # same values as in notebook 01
-SCHEMA = "default"
+from marketlens_widgets import select_dataset
 
 
-def table(name: str) -> str:
-    return f"{CATALOG}.{SCHEMA}.{name}"
+dataset = select_dataset(dbutils, "Silver")
+table = dataset.table
 
 
 # COMMAND ----------
@@ -91,3 +90,11 @@ save(rejects, "silver_prices_rejects")
 print("clean rows:", spark.table(table("silver_prices")).count(),
       "| rejected rows:", spark.table(table("silver_prices_rejects")).count())
 display(spark.table(table("silver_prices_rejects")).limit(20))
+
+# COMMAND ----------
+# MAGIC %md ## Step 6 - Inspect the selected dataset
+
+# COMMAND ----------
+display(spark.table(table("silver_prices")).limit(20))
+for name in ("bronze_universe", "bronze_fsds_sub", "bronze_fsds_num", "bronze_prices"):
+    print(table(name), spark.table(table(name)).count(), "rows")
