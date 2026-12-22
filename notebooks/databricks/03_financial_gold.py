@@ -67,3 +67,4 @@ if CREATE_TABLE:
     print(target, spark.table(target).count(), "rows saved")
 else:
     print("Preview only. No Delta table written.")
+
