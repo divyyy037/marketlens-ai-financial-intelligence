@@ -1,0 +1,45 @@
+# Databricks notebook source
+# MAGIC %md
+# MAGIC # 03 Financial Gold
+# MAGIC Run from notebooks/databricks in your financial branch Git folder.
+# MAGIC Preview first. The last cell only creates a table when explicitly enabled.
+
+# COMMAND ----------
+import sys
+from pathlib import Path
+
+if Path("financial_gold.py").is_file():
+    # Manual upload: put the Python module beside this notebook.
+    sys.path.insert(0, str(Path.cwd()))
+    from financial_gold import build_financial_gold, validate_gold
+else:
+    sys.path.insert(0, str(Path.cwd().parents[1] / "src"))
+    from marketlens.pipeline.financial_gold import build_financial_gold, validate_gold
+
+schema = "workspace.default"
+target = f"{schema}.gold_financial_ratios"
+gold = build_financial_gold(
+    spark.table(f"{schema}.silver_metrics"), spark.table(f"{schema}.silver_facts")
+)
+
+# COMMAND ----------
+expected = {r.ticker for r in spark.table(f"{schema}.bronze_universe").select("ticker").collect()}
+validate_gold(gold, expected)
+gold.createOrReplaceTempView("financial_preview")
+display(spark.sql("""
+    SELECT qtrs, duration, COUNT(*) AS periods, COUNT(net_margin_pct) AS net_margins,
+           COUNT(current_ratio) AS liquidity_ratios, COUNT(free_cash_flow) AS cash_flows,
+           COUNT(candidate_gross_profit) AS estimates
+    FROM financial_preview GROUP BY qtrs, duration ORDER BY qtrs
+"""))
+display(gold.orderBy("ticker", "period", "filed", "qtrs"))
+
+# COMMAND ----------
+# Change to True after checking the preview. Existing tables are never overwritten.
+CREATE_TABLE = False
+if CREATE_TABLE:
+    validate_gold(gold, expected)
+    gold.write.format("delta").mode("errorifexists").saveAsTable(target)
+    print(target, spark.table(target).count(), "rows saved")
+else:
+    print("Preview only. No Delta table written.")
