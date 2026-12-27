@@ -16,6 +16,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+sync = ["mysql-connector-python>=9,<10", "databricks-sql-connector>=4.11,<5"]
 mysql = ["mysql-connector-python>=9,<10"]
 api = [
     "mysql-connector-python>=9,<10",

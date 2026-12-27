@@ -1,4 +1,4 @@
-"""Validate a complete Databricks CSV and optionally upsert it into local MySQL."""
+"""Validate a Databricks SQL snapshot or CSV and optionally upsert it into local MySQL."""
 
 import argparse
 import csv
@@ -80,38 +80,68 @@ def convert(name, raw):
 
 
 def read_export(path):
-    rows = []
-    seen = set()
     with path.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
-        header = reader.fieldnames or []
-        if len(header) != len(TYPES) or set(header) != set(TYPES):
-            raise ValueError(
-                "Expected the full 40-column export from sql/export_financial_gold.sql"
-            )
-        for line, raw in enumerate(reader, 2):
-            if None in raw or None in raw.values():
-                raise ValueError(f"Wrong CSV width on line {line}")
-            try:
-                row = {k: convert(k, raw[k]) for k in TYPES}
-            except (ValueError, InvalidOperation) as exc:
-                raise ValueError(f"Invalid date or number on line {line}") from exc
-            key = row["adsh"], row["qtrs"]
-            if not re.fullmatch(r"\d{10}-\d{2}-\d{6}", row["adsh"] or "") or (
-                not row["ticker"]
-                or row["qtrs"] not in range(1, 5)
-                or not row["period"]
-                or not row["filed"]
-                or row["filed"] < row["period"]
-            ):
-                raise ValueError(f"Invalid filing on line {line}")
-            if key in seen:
-                raise ValueError(f"Duplicate filing and duration on line {line}")
-            seen.add(key)
-            rows.append(row)
+        return validate_rows(reader.fieldnames or [], reader)
+
+
+def validate_rows(header, records):
+    rows = []
+    seen = set()
+    if len(header) != len(TYPES) or set(header) != set(TYPES):
+        raise ValueError("Expected the full 40-column export from sql/export_financial_gold.sql")
+    for line, raw in enumerate(records, 2):
+        if None in raw or None in raw.values():
+            raise ValueError(f"Wrong CSV width on line {line}")
+        try:
+            row = {k: convert(k, raw[k]) for k in TYPES}
+        except (ValueError, InvalidOperation) as exc:
+            raise ValueError(f"Invalid date or number on line {line}") from exc
+        key = row["adsh"], row["qtrs"]
+        if not re.fullmatch(r"\d{10}-\d{2}-\d{6}", row["adsh"] or "") or (
+            not row["ticker"]
+            or row["qtrs"] not in range(1, 5)
+            or not row["period"]
+            or not row["filed"]
+            or row["filed"] < row["period"]
+        ):
+            raise ValueError(f"Invalid filing on line {line}")
+        if key in seen:
+            raise ValueError(f"Duplicate filing and duration on line {line}")
+        seen.add(key)
+        rows.append(row)
     if not rows:
         raise ValueError("Empty export")
     return rows
+
+
+def read_databricks(cfg):
+    """Use interactive OAuth by default. Never send MySQL credentials to Databricks."""
+    host = (cfg.get("DATABRICKS_SERVER_HOSTNAME") or "").strip()
+    path = (cfg.get("DATABRICKS_HTTP_PATH") or "").strip()
+    if not re.fullmatch(r"[a-zA-Z0-9.-]+[.]cloud[.]databricks[.]com", host):
+        raise ValueError("Set DATABRICKS_SERVER_HOSTNAME in .env without https://")
+    if not re.fullmatch(r"/sql/1[.]0/warehouses/[a-zA-Z0-9-]+", path):
+        raise ValueError("Set DATABRICKS_HTTP_PATH to the SQL warehouse HTTP Path in .env")
+    from databricks import sql
+
+    token = cfg.get("DATABRICKS_TOKEN")
+    auth = {"access_token": token} if token else {"auth_type": "databricks-oauth"}
+    query = (ROOT / "sql/export_financial_gold.sql").read_text(encoding="utf-8-sig")
+    with (
+        sql.connect(server_hostname=host, http_path=path, **auth) as source,
+        source.cursor() as cur,
+    ):
+        cur.execute(query.strip().removesuffix(";"))
+        header = [field[0] for field in cur.description]
+        records = (
+            {
+                key: "" if val is None else str(val)
+                for key, val in zip(header, record, strict=True)
+            }
+            for record in cur.fetchall()
+        )
+        return validate_rows(header, records)
 
 
 def connect():
@@ -156,11 +186,19 @@ def load(db, rows, *, temporary=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("csv", type=Path)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("csv", type=Path, nargs="?")
+    source.add_argument("--databricks", action="store_true", help="Read the live Gold table")
     parser.add_argument("--apply", action="store_true", help="Write validated rows to MySQL")
     parser.add_argument("--expected-rows", type=int, default=42)
     args = parser.parse_args()
-    rows = read_export(args.csv)
+    try:
+        if args.databricks:
+            rows = read_databricks({**dotenv_values(ROOT / ".env"), **os.environ})
+        else:
+            rows = read_export(args.csv)
+    except ValueError as exc:
+        parser.error(str(exc))
     companies = len({r["ticker"] for r in rows})
     print(f"{len(rows)} rows, {companies} companies, {len(TYPES)} columns")
     if len(rows) != args.expected_rows or companies != 10:

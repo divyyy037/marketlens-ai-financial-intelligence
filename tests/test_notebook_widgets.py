@@ -10,7 +10,7 @@ select_dataset = runpy.run_path(str(FOLDER / "marketlens_widgets.py"))["select_d
 
 
 @pytest.mark.parametrize("file,layer", [
-    ("01_bronze", "Bronze"), ("02_silver", "Silver"), ("03_financial_gold", "Financial Gold"),
+    ("01_bronze", "Bronze"), ("02_silver", "Silver"), ("03_financial_gold", "Financial Gold"), ("04_price_gold", "Price Gold"),
 ])
 def test_first_cell_only_registers_widgets(file, layer):
     cell = (FOLDER / f"{file}.py").read_text(encoding="utf8").split("# COMMAND ----------")[1]
@@ -26,7 +26,7 @@ def test_first_cell_only_registers_widgets(file, layer):
     assert ast.unparse(preview.value.func) == "print"
 
 
-@pytest.mark.parametrize("layer", ["Bronze", "Silver", "Financial Gold"])
+@pytest.mark.parametrize("layer", ["Bronze", "Silver", "Financial Gold", "Price Gold"])
 @pytest.mark.parametrize("name,volume,prefix", [
     ("Divyansh", "marketlens", ""),
     ("Kunal", "marketlens1", "kunal_"),
