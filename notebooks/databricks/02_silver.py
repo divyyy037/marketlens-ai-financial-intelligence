@@ -5,25 +5,18 @@
 # MAGIC The transformation code lives in `src/marketlens/pipeline/` (tested on a laptop);
 # MAGIC this notebook just runs it. Silver tables are rebuilt from Bronze every time, so re-running is safe.
 
+# MAGIC Set `REBUILD_SILVER` to True only to overwrite Silver tables in workspace.default.
+
 # COMMAND ----------
-# Run this cell alone to show the dropdowns without starting the pipeline.
-dbutils.widgets.dropdown("profile", "Divyansh", ["Divyansh", "Kunal"], "1. Dataset")
-dbutils.widgets.dropdown(
-    "action", "Preview",
-    ["Preview", "Run Silver for Divyansh", "Run Silver for Kunal"],
-    "2. Action",
-)
-print("Dataset:", dbutils.widgets.get("profile"), "| Action:", dbutils.widgets.get("action"))
+REBUILD_SILVER = False
+if not REBUILD_SILVER:
+    dbutils.notebook.exit("Silver rebuild disabled.")
 
 # COMMAND ----------
 import os
 import sys
 
-from marketlens_widgets import select_dataset
-
-
-dataset = select_dataset(dbutils, "Silver")
-table = dataset.table
+from marketlens_config import table
 
 
 # COMMAND ----------
@@ -102,7 +95,7 @@ print("clean rows:", spark.table(table("silver_prices")).count(),
 display(spark.table(table("silver_prices_rejects")).limit(20))
 
 # COMMAND ----------
-# MAGIC %md ## Step 6 - Inspect the selected dataset
+# MAGIC %md ## Step 6 - Inspect Silver tables
 
 # COMMAND ----------
 display(spark.table(table("silver_prices")).limit(20))

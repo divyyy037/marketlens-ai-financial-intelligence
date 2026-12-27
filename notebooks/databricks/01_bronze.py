@@ -9,15 +9,12 @@
 # MAGIC * `raw/prices/`    the CSV files from `data/bronze/prices/`
 # MAGIC * `raw/universe/`  `universe.csv` from `data/bronze/sec/`
 
+# MAGIC Set `REBUILD_BRONZE` to True only to overwrite Bronze tables in workspace.default.
+
 # COMMAND ----------
-# Run this cell alone to show the dropdowns without starting the pipeline.
-dbutils.widgets.dropdown("profile", "Divyansh", ["Divyansh", "Kunal"], "1. Dataset")
-dbutils.widgets.dropdown(
-    "action", "Preview",
-    ["Preview", "Run Bronze for Divyansh", "Run Bronze for Kunal"],
-    "2. Action",
-)
-print("Dataset:", dbutils.widgets.get("profile"), "| Action:", dbutils.widgets.get("action"))
+REBUILD_BRONZE = False
+if not REBUILD_BRONZE:
+    dbutils.notebook.exit("Bronze rebuild disabled.")
 
 # COMMAND ----------
 import os
@@ -25,17 +22,9 @@ import zipfile
 
 from pyspark.sql import functions as F
 
-from marketlens_widgets import select_dataset
-
-dataset = select_dataset(dbutils, "Bronze")
-CATALOG = "workspace"
-SCHEMA = "default"
-VOLUME = dataset.volume
+from marketlens_config import CATALOG, SCHEMA, VOLUME, table
 
 BASE = f"/Volumes/{CATALOG}/{SCHEMA}/{VOLUME}"
-
-
-table = dataset.table
 
 
 # COMMAND ----------

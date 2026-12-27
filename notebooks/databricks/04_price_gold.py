@@ -1,28 +1,17 @@
 # Databricks notebook source
 # MAGIC %md
 # MAGIC # 04 Price Gold
-# MAGIC Run the widget cell, select your profile and matching action, then run all to preview.
-
-# COMMAND ----------
-dbutils.widgets.dropdown("profile", "Divyansh", ["Divyansh", "Kunal"], "1. Dataset")
-dbutils.widgets.dropdown(
-    "action", "Preview",
-    ["Preview", "Run Price Gold for Divyansh", "Run Price Gold for Kunal"],
-    "2. Action",
-)
-print("Dataset:", dbutils.widgets.get("profile"), "| Action:", dbutils.widgets.get("action"))
+# MAGIC Run all to preview workspace.default.silver_prices. Table creation is disabled by default.
 
 # COMMAND ----------
 import sys
 from pathlib import Path
-from marketlens_widgets import select_dataset
-
-dataset = select_dataset(dbutils, "Price Gold")
+from marketlens_config import table
 sys.path.insert(0, str(Path.cwd().parents[1] / "src"))
 from marketlens.pipeline.price_gold import build_price_gold
 
-source = dataset.table("silver_prices")
-target = dataset.table("gold_prices")
+source = table("silver_prices")
+target = table("gold_prices")
 print(source, "->", target)
 prices = spark.table(source)
 gold_prices = build_price_gold(prices)
@@ -41,8 +30,6 @@ display(gold_prices.orderBy(gold_prices.date.desc(), "ticker").limit(50))
 # COMMAND ----------
 CREATE_TABLE = False
 if CREATE_TABLE:
-    if select_dataset(dbutils, "Price Gold") != dataset:
-        raise ValueError("Profile changed. Run the notebook again.")
     if gold_prices.count() != prices.count():
         raise ValueError("Gold and Silver row counts differ")
     spark.sql(f"CREATE TABLE {target} USING DELTA AS SELECT * FROM price_gold_preview")

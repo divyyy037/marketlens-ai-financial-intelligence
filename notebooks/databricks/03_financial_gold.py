@@ -5,23 +5,10 @@
 # MAGIC Preview first. The last cell only creates a table when explicitly enabled.
 
 # COMMAND ----------
-# Run this cell alone to show the dropdowns without starting the pipeline.
-dbutils.widgets.dropdown("profile", "Divyansh", ["Divyansh", "Kunal"], "1. Dataset")
-dbutils.widgets.dropdown(
-    "action", "Preview",
-    ["Preview", "Run Financial Gold for Divyansh", "Run Financial Gold for Kunal"],
-    "2. Action",
-)
-print("Dataset:", dbutils.widgets.get("profile"), "| Action:", dbutils.widgets.get("action"))
-
-# COMMAND ----------
 import sys
 from pathlib import Path
 
-from marketlens_widgets import select_dataset
-
-dataset = select_dataset(dbutils, "Financial Gold")
-table = dataset.table
+from marketlens_config import table
 
 if Path("financial_gold.py").is_file():
     # Manual upload: put the Python module beside this notebook.
