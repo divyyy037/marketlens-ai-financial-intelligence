@@ -57,6 +57,7 @@ def main():
         )
         df = pd.DataFrame(cur.fetchall())
     data = dashboard_data(df)
+    data["names"] = pd.read_json(ROOT / "frontend/companies.json", typ="series").to_dict()
     template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
     payload = pd.Series(data).to_json(double_precision=12)
     output = ROOT / "data/gold/price_eda.html"

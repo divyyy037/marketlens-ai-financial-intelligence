@@ -1,12 +1,12 @@
 {
-  "AAPL": "Apple Inc.",
-  "AMZN": "Amazon.com, Inc.",
-  "CAT": "Caterpillar Inc.",
+  "AAPL": "Apple",
+  "AMZN": "Amazon",
+  "CAT": "Caterpillar",
   "JNJ": "Johnson & Johnson",
-  "KO": "The Coca-Cola Company",
-  "MSFT": "Microsoft Corporation",
-  "NVDA": "NVIDIA Corporation",
-  "TSLA": "Tesla, Inc.",
-  "WMT": "Walmart Inc.",
-  "XOM": "Exxon Mobil Corporation"
+  "KO": "Coca-Cola",
+  "MSFT": "Microsoft",
+  "NVDA": "NVIDIA",
+  "TSLA": "Tesla",
+  "WMT": "Walmart",
+  "XOM": "ExxonMobil"
 }

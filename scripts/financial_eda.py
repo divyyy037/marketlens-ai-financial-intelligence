@@ -1,5 +1,6 @@
 """Generate an offline financial report from the Docker MySQL Gold table."""
 
+import json
 from html import escape
 from pathlib import Path
 
@@ -47,7 +48,10 @@ def chart(df, key, title, unit):
 
 
 def report(df):
-    q = quarters(df)
+    mapping = Path(__file__).resolve().parents[1] / "frontend/companies.json"
+    names = json.loads(mapping.read_text(encoding="utf-8"))
+    q = quarters(df).copy()
+    q["ticker"] = q.ticker.replace(names)
     if q.empty:
         raise ValueError("No standalone quarters found")
     views = [("Latest per company", q.drop_duplicates("ticker", keep="last"))]
@@ -86,8 +90,8 @@ def report(df):
     main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:16px}
     article,details,select{background:white;border:1px solid #d6e1e5;border-radius:12px;padding:20px}
     h2{font-size:20px;margin:0}small{display:block;color:#506777;margin-bottom:16px}
-    div{display:grid;grid-template-columns:60px 1fr 78px;text-align:right;margin:5px 0}
-    b{text-align:left}i{position:relative;background:#edf3f5;margin:5px 0}
+    div{display:grid;grid-template-columns:44% 1fr 78px;text-align:right;margin:5px 0}
+    b{text-align:left;overflow-wrap:anywhere;padding-right:6px}i{position:relative;background:#edf3f5;margin:5px 0}
     em,span{position:absolute;height:100%}span{width:1px;background:#627786}
     select{font:inherit;padding:9px}details{overflow:auto;margin-top:16px}
     td,th{padding:7px}td{background:#e0f3ef;text-align:right}summary{cursor:pointer}

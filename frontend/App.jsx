@@ -12,6 +12,7 @@ import MetricCard from "./components/MetricCard";
 const PerformanceChart = lazy(() => import("./components/PerformanceChart"));
 const Trends = lazy(() => import("./components/Trends"));
 const Prices = lazy(() => import("./components/Prices"));
+const Integrated = lazy(() => import("./components/Integrated"));
 import MarginRanking from "./components/MarginRanking";
 import CompanyTable from "./components/CompanyTable";
 async function get(path, signal) {
@@ -29,8 +30,9 @@ export default function App() {
   const [period, setPeriod] = useState("");
   const [revision, reload] = useState(0);
   const showPrices = page === "prices";
+  const combined = page === "dashboard";
   useEffect(() => {
-    if (showPrices) return;
+    if (showPrices || combined) return;
     const controller = new AbortController();
     const { signal } = controller;
     async function load() {
@@ -60,7 +62,7 @@ export default function App() {
       if (!signal.aborted) setError(true);
     });
     return () => controller.abort();
-  }, [ticker, revision, showPrices]);
+  }, [ticker, revision, showPrices, combined]);
   function select(t) {
     setPeriod("");
     choose(t);
@@ -72,7 +74,7 @@ export default function App() {
           <ChartNoAxesCombined color="#69e6bb" size={32} />
           <strong className="text-xl">MarketLens</strong>
           <span className="hidden sm:block border-l border-slate-600 pl-5 ml-3 text-slate-300">
-            {showPrices ? "Prices" : "Financials"}
+            {combined ? "Financials & prices" : showPrices ? "Prices" : "Financials"}
           </span>
           <button
             className="refresh ml-auto flex items-center gap-2"
@@ -87,7 +89,11 @@ export default function App() {
       <div className="shell">
         <Navigation page={page} />
         <main className="min-w-0 py-6">
-          {showPrices ? (
+          {combined ? (
+            <Suspense fallback={<p role="status">Loading dashboard…</p>}>
+              <Integrated key={revision} get={get} ticker={ticker} select={select} />
+            </Suspense>
+          ) : showPrices ? (
             <Suspense fallback={<p role="status">Loading prices…</p>}>
               <Prices key={revision} get={get} ticker={ticker} select={select} />
             </Suspense>

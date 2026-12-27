@@ -67,22 +67,22 @@ test("empty database shows a message and skips history", async () => {
 test("network failure offers a working refresh", async () => {
   const user = userEvent.setup();
   const request = start();
-  await screen.findByRole("heading", { name: "Apple Inc." });
+  await screen.findByRole("heading", { name: "Apple" });
   request.mockRejectedValueOnce(Error("offline"));
   await user.click(screen.getByRole("button", { name: "Refresh" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("Could not load");
   await user.click(screen.getByRole("button", { name: "Refresh" }));
-  expect(await screen.findByRole("heading", { name: "Apple Inc." })).toBeVisible();
+  expect(await screen.findByRole("heading", { name: "Apple" })).toBeVisible();
 });
 test("switching ticker fetches only history and refresh reloads shared data", async () => {
   const user = userEvent.setup();
   const request = start();
   await user.selectOptions(await screen.findByLabelText("Company"), "AMZN");
-  await screen.findByRole("heading", { name: "Amazon.com, Inc." });
+  await screen.findByRole("heading", { name: "Amazon" });
   expect(request).toHaveBeenCalledTimes(4);
   expect(request.mock.calls.at(-1)[0]).toBe("/api/v1/financials/AMZN");
   await user.click(screen.getByRole("button", { name: "Refresh" }));
-  await screen.findByRole("heading", { name: "Amazon.com, Inc." });
+  await screen.findByRole("heading", { name: "Amazon" });
   expect(request).toHaveBeenCalledTimes(7);
 });
 test("overview loads the chart and selected financials", async () => {
@@ -106,7 +106,7 @@ test("search filters by name and prevents empty CSV exports", async () => {
   render(<CompanyTable latest={rows} row={apple} />);
   const input = screen.getByRole("searchbox");
   await user.type(input, "apple");
-  expect(screen.queryByText("Amazon.com, Inc.")).not.toBeInTheDocument();
+  expect(screen.queryByText("Amazon")).not.toBeInTheDocument();
   await user.type(input, "x");
   expect(screen.getByText("Export CSV")).toBeDisabled();
 });
@@ -114,7 +114,7 @@ test("sorts by revenue in both directions", async () => {
   const user = userEvent.setup();
   render(<CompanyTable latest={rows} row={apple} />);
   const button = screen.getByRole("button", { name: "Revenue" });
-  for (const company of ["Amazon.com, Inc.", "Apple Inc."]) {
+  for (const company of ["Amazon", "Apple"]) {
     await user.click(button);
     expect(
       within(screen.getAllByRole("row")[1]).getByText(company),
@@ -150,7 +150,27 @@ test("Price page loads independently and switches indicators and ticker", async 
   expect(await screen.findByText("Market snapshot")).toBeVisible();
   await user.selectOptions(screen.getByLabelText("Price indicator"), "Drawdown");
   expect(screen.getByText("Drawdown · %")).toBeVisible();
-  await user.click(screen.getByRole("button", {name:"Amazon.com, Inc."}));
-  expect(await screen.findByText("Amazon.com, Inc. · Latest 12 months")).toBeVisible();
+  await user.click(screen.getByRole("button", {name:"Amazon"}));
+  expect(await screen.findByText("Amazon · Latest 12 months")).toBeVisible();
   expect(fetcher.mock.calls.every(([url]) => url.startsWith("/api/v1/prices"))).toBe(true);
+});
+
+test("dashboard links each selected quarterly filing to its own price series", async () => {
+  history.replaceState(null, "", "/");
+  const user = userEvent.setup();
+  const filings = [
+    {...apple, adsh:"new", filed:"2026-07-31", forward_20_pct:4},
+    {...apple, adsh:"old", period:"2026-03-31", filed:"2026-05-01", forward_20_pct:-3},
+    {...amazon, adsh:"other", filed:"2026-08-01"},
+  ];
+  const fetcher = vi.fn(async path => ({ok:true, json:async()=>path.endsWith("/filings")?filings:[]}));
+  vi.stubGlobal("fetch", fetcher);
+  render(<App />);
+  const picker = await screen.findByLabelText("Quarterly filing", {}, {timeout:4000});
+  await user.selectOptions(picker,"old");
+  expect(screen.getByText("-3.00%")).toBeVisible();
+  expect(fetcher.mock.calls.at(-1)[0]).toBe("/api/v1/filings/AAPL/old/prices");
+  await user.selectOptions(screen.getByLabelText("Company"),"AMZN");
+  expect(picker.value).toBe("other");
+  expect(await screen.findByText("No trading sessions available after this filing.")).toBeVisible();
 });

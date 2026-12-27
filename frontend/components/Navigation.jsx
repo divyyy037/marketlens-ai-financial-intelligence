@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
+  Layers,
   ChartColumn,
   Columns2,
   FileText,
@@ -10,6 +11,7 @@ import {
   Sun,
 } from "lucide-react";
 const pages = [
+  ["dashboard", "Dashboard", Layers],
   ["overview", "Overview", LayoutDashboard],
   ["prices", "Prices", ChartLine],
   ["trends", "Trends", ChartColumn],
@@ -18,7 +20,7 @@ const pages = [
   ["companies", "Companies", Table2],
 ];
 function current() {
-  return pages.find(([id]) => location.hash === "#" + id)?.[0] ?? "overview";
+  return pages.find(([id]) => location.hash === "#" + id)?.[0] ?? "dashboard";
 }
 export function usePage() {
   const [page, set] = useState(current);

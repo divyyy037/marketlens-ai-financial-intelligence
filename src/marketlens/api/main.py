@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from . import database
 from .financial import financial
+from .integrated import integrated
 from .prices import prices
 from .schemas import DatabaseHealth, ErrorResponse, Health, Home
 
@@ -38,3 +39,4 @@ def database_health():
 
 app.include_router(financial)
 app.include_router(prices)
+app.include_router(integrated)
