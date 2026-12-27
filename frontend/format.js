@@ -1,15 +1,4 @@
-export const names = {
-  AAPL: "Apple",
-  AMZN: "Amazon",
-  CAT: "Caterpillar",
-  JNJ: "Johnson & Johnson",
-  KO: "Coca-Cola",
-  MSFT: "Microsoft",
-  NVDA: "NVIDIA",
-  TSLA: "Tesla",
-  WMT: "Walmart",
-  XOM: "ExxonMobil",
-};
+export { default as names } from "./companies.json";
 export const fmt = (v, unit = "%") =>
   v == null
     ? "—"

@@ -15,16 +15,19 @@ def test_shared_locations():
 
 
 @pytest.mark.parametrize("path", sorted(FOLDER.glob("0*.py")), ids=lambda p: p.stem)
-def test_safe_run_all_defaults(path):
+def test_safe_run_all_defaults(path, tmp_path):
     source = path.read_text(encoding="utf-8")
     compile(source, str(path), "exec")
     assert "dbutils.widgets" not in source
     cells = source.split("# COMMAND ----------")
+    cell = tmp_path / "guard.py"
     if path.name.startswith(("01_", "02_")):
         utils = Mock()
-        exec(cells[1], {"dbutils": utils})
+        cell.write_text(cells[1], encoding="utf-8")
+        runpy.run_path(str(cell), init_globals={"dbutils": utils})
         utils.notebook.exit.assert_called_once()
     else:
         spark = Mock()
-        exec(cells[-1], {"spark": spark})
+        cell.write_text(cells[-1], encoding="utf-8")
+        runpy.run_path(str(cell), init_globals={"spark": spark})
         spark.sql.assert_not_called()

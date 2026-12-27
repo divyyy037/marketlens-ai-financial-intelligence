@@ -73,19 +73,15 @@ tbody tr:hover {
 article {
   box-shadow: 0 3px 9px #112d4806;
 }
-.symbol,
 .refresh,
 input {
   border-radius: 8px;
   padding: 8px 12px;
   font-size: 13px;
 }
-.symbol {
-  vertical-align: middle;
-  background: #d4efe9;
-  color: #07594e;
-  letter-spacing: 0.5px;
-}
+.rank b { overflow-wrap: anywhere; padding-right: 8px; }
+td:first-child, th:first-child, .rank b { white-space: normal; }
+select { max-width: 100%; }
 .refresh {
   border: 1px solid #ffffff45;
 }
@@ -115,7 +111,7 @@ input {
 }
 .rank {
   display: grid;
-  grid-template-columns: 25px 55px 1fr 72px;
+  grid-template-columns: 25px minmax(0, 42%) 1fr 72px;
   align-items: center;
   padding: 8px;
   margin: 5px -8px 0;

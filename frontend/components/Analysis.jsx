@@ -25,7 +25,7 @@ function Statement({ rows }) {
           <tr>
             <th>Metric</th>
             {rows.map((r) => (
-              <th key={r.ticker}>{r.ticker}</th>
+              <th key={r.ticker}>{names[r.ticker] ?? r.ticker}</th>
             ))}
           </tr>
         </thead>
@@ -97,7 +97,7 @@ export function Compare({ row, peers }) {
           >
             {options.map((r) => (
               <option value={r.ticker} key={r.ticker}>
-                {names[r.ticker] ?? r.ticker} ({r.ticker})
+                {names[r.ticker] ?? r.ticker}
               </option>
             ))}
           </select>

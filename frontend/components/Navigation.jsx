@@ -6,10 +6,12 @@ import {
   FileText,
   Table2,
   Moon,
+  ChartLine,
   Sun,
 } from "lucide-react";
 const pages = [
   ["overview", "Overview", LayoutDashboard],
+  ["prices", "Prices", ChartLine],
   ["trends", "Trends", ChartColumn],
   ["compare", "Compare", Columns2],
   ["details", "Company details", FileText],

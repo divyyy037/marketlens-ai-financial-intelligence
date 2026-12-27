@@ -67,22 +67,22 @@ test("empty database shows a message and skips history", async () => {
 test("network failure offers a working refresh", async () => {
   const user = userEvent.setup();
   const request = start();
-  await screen.findByText("Apple");
+  await screen.findByRole("heading", { name: "Apple Inc." });
   request.mockRejectedValueOnce(Error("offline"));
   await user.click(screen.getByRole("button", { name: "Refresh" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("Could not load");
   await user.click(screen.getByRole("button", { name: "Refresh" }));
-  expect(await screen.findByText("Apple")).toBeVisible();
+  expect(await screen.findByRole("heading", { name: "Apple Inc." })).toBeVisible();
 });
 test("switching ticker fetches only history and refresh reloads shared data", async () => {
   const user = userEvent.setup();
   const request = start();
   await user.selectOptions(await screen.findByLabelText("Company"), "AMZN");
-  await screen.findByText("Amazon");
+  await screen.findByRole("heading", { name: "Amazon.com, Inc." });
   expect(request).toHaveBeenCalledTimes(4);
   expect(request.mock.calls.at(-1)[0]).toBe("/api/v1/financials/AMZN");
   await user.click(screen.getByRole("button", { name: "Refresh" }));
-  await screen.findByText("Amazon");
+  await screen.findByRole("heading", { name: "Amazon.com, Inc." });
   expect(request).toHaveBeenCalledTimes(7);
 });
 test("overview loads the chart and selected financials", async () => {
@@ -106,7 +106,7 @@ test("search filters by name and prevents empty CSV exports", async () => {
   render(<CompanyTable latest={rows} row={apple} />);
   const input = screen.getByRole("searchbox");
   await user.type(input, "apple");
-  expect(screen.queryByText("AMZN")).not.toBeInTheDocument();
+  expect(screen.queryByText("Amazon.com, Inc.")).not.toBeInTheDocument();
   await user.type(input, "x");
   expect(screen.getByText("Export CSV")).toBeDisabled();
 });
@@ -114,10 +114,10 @@ test("sorts by revenue in both directions", async () => {
   const user = userEvent.setup();
   render(<CompanyTable latest={rows} row={apple} />);
   const button = screen.getByRole("button", { name: "Revenue" });
-  for (const ticker of ["AMZN", "AAPL"]) {
+  for (const company of ["Amazon.com, Inc.", "Apple Inc."]) {
     await user.click(button);
     expect(
-      within(screen.getAllByRole("row")[1]).getByText(ticker),
+      within(screen.getAllByRole("row")[1]).getByText(company),
     ).toBeVisible();
   }
 });
@@ -134,4 +134,23 @@ test("comparison excludes a different reporting date", async () => {
     "Comparison unavailable",
   );
   expect(screen.queryByText("$2.00B")).not.toBeInTheDocument();
+});
+
+test("Price page loads independently and switches indicators and ticker", async () => {
+  history.replaceState(null, "", "/#prices");
+  const user = userEvent.setup();
+  const fetcher = vi.fn(async (url) => ({
+    ok: true,
+    json: async () => ["AAPL", "AMZN"].map(ticker => ({
+      ticker, date: "2026-12-16", adj_close: 100, drawdown_pct: -5,
+    })),
+  }));
+  vi.stubGlobal("fetch", fetcher);
+  render(<App />);
+  expect(await screen.findByText("Market snapshot")).toBeVisible();
+  await user.selectOptions(screen.getByLabelText("Price indicator"), "Drawdown");
+  expect(screen.getByText("Drawdown · %")).toBeVisible();
+  await user.click(screen.getByRole("button", {name:"Amazon.com, Inc."}));
+  expect(await screen.findByText("Amazon.com, Inc. · Latest 12 months")).toBeVisible();
+  expect(fetcher.mock.calls.every(([url]) => url.startsWith("/api/v1/prices"))).toBe(true);
 });

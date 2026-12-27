@@ -11,6 +11,7 @@ import { Banknote, Wallet, Percent, Landmark } from "lucide-react";
 import MetricCard from "./components/MetricCard";
 const PerformanceChart = lazy(() => import("./components/PerformanceChart"));
 const Trends = lazy(() => import("./components/Trends"));
+const Prices = lazy(() => import("./components/Prices"));
 import MarginRanking from "./components/MarginRanking";
 import CompanyTable from "./components/CompanyTable";
 async function get(path, signal) {
@@ -27,7 +28,9 @@ export default function App() {
   const [ticker, choose] = useState("AAPL");
   const [period, setPeriod] = useState("");
   const [revision, reload] = useState(0);
+  const showPrices = page === "prices";
   useEffect(() => {
+    if (showPrices) return;
     const controller = new AbortController();
     const { signal } = controller;
     async function load() {
@@ -57,7 +60,7 @@ export default function App() {
       if (!signal.aborted) setError(true);
     });
     return () => controller.abort();
-  }, [ticker, revision]);
+  }, [ticker, revision, showPrices]);
   function select(t) {
     setPeriod("");
     choose(t);
@@ -69,7 +72,7 @@ export default function App() {
           <ChartNoAxesCombined color="#69e6bb" size={32} />
           <strong className="text-xl">MarketLens</strong>
           <span className="hidden sm:block border-l border-slate-600 pl-5 ml-3 text-slate-300">
-            Financials
+            {showPrices ? "Prices" : "Financials"}
           </span>
           <button
             className="refresh ml-auto flex items-center gap-2"
@@ -84,7 +87,11 @@ export default function App() {
       <div className="shell">
         <Navigation page={page} />
         <main className="min-w-0 py-6">
-          {error ? (
+          {showPrices ? (
+            <Suspense fallback={<p role="status">Loading prices…</p>}>
+              <Prices key={revision} get={get} ticker={ticker} select={select} />
+            </Suspense>
+          ) : error ? (
             <p role="alert">
               Could not load financials. Check Docker and the API on port 8001,
               then click Refresh.
@@ -133,8 +140,7 @@ function Dashboard({
             {page === "overview" ? "COMPANY OVERVIEW" : page.toUpperCase()}
           </small>
           <h1>
-            {names[row.ticker] ?? row.ticker}{" "}
-            <span className="symbol">{row.ticker}</span>
+            {names[row.ticker] ?? row.ticker}
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -144,7 +150,7 @@ function Dashboard({
             onChange={(e) => select(e.target.value)}
           >
             {latest.map((r) => (
-              <option key={r.ticker}>{r.ticker}</option>
+              <option key={r.ticker} value={r.ticker}>{names[r.ticker] ?? r.ticker}</option>
             ))}
           </select>
           {page !== "trends" && (

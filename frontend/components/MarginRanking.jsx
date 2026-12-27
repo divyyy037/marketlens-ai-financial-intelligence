@@ -1,4 +1,4 @@
-import { fmt, date } from "../format";
+import { fmt, date, names } from "../format";
 export default function MarginRanking({ peers, row }) {
   const scale = Math.max(
     1,
@@ -17,7 +17,7 @@ export default function MarginRanking({ peers, row }) {
           aria-current={r.ticker === row.ticker}
         >
           <p>{r.margin_rank ?? "—"}</p>
-          <b>{r.ticker}</b>
+          <b>{names[r.ticker] ?? r.ticker}</b>
           <div className="bg-slate-100 rounded">
             <div
               className="h-2 rounded"

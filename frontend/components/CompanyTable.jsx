@@ -2,9 +2,9 @@ import { useState } from "react";
 import { fmt, date, names } from "../format";
 export default function CompanyTable({ latest, row, select }) {
   const [query, setQuery] = useState("");
-  const [order, setOrder] = useState({ key: "ticker", dir: 1 });
+  const [order, setOrder] = useState({ key: "company", dir: 1 });
   const columns = [
-    "ticker",
+    "company",
     "period",
     "revenue",
     "revenue_growth_yoy_pct",
@@ -16,7 +16,7 @@ export default function CompanyTable({ latest, row, select }) {
   function download() {
     const csv = [
       columns.join(","),
-      ...matches.map((r) => columns.map((k) => r[k] ?? "").join(",")),
+      ...matches.map((r) => columns.map((k) => k === "company" ? '"' + r.company.replaceAll('"', '""') + '"' : r[k] ?? "").join(",")),
     ].join("\r\n");
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
@@ -25,6 +25,7 @@ export default function CompanyTable({ latest, row, select }) {
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
   const matches = latest
+    .map(r => ({ ...r, company: names[r.ticker] ?? r.ticker }))
     .filter((r) =>
       (r.ticker + " " + (names[r.ticker] ?? ""))
         .toLowerCase()
@@ -59,14 +60,14 @@ export default function CompanyTable({ latest, row, select }) {
       </div>
       {!matches.length && <p role="status">No companies match this search.</p>}
       <p>
-        Latest available quarter for each ticker · Select a ticker to explore
+        Latest available quarter for each company · Select a company to explore
       </p>
       <div className="overflow-x-auto">
         <table>
           <thead>
             <tr>
               {[
-                "Ticker",
+                "Company",
                 "Quarter end",
                 "Revenue",
                 "Revenue YoY",
@@ -106,7 +107,7 @@ export default function CompanyTable({ latest, row, select }) {
                       window.scrollTo(0, 0);
                     }}
                   >
-                    {r.ticker}
+                    {r.company}
                   </button>
                 </td>
                 <td>{date(r.period)}</td>
