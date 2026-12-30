@@ -1,19 +1,19 @@
-# MarketLens â€“ AI-Powered Financial Intelligence
+# MarketLens
 
-Learning project: SEC EDGAR data pipeline (live + historical), ML models and a research assistant.
-This is a research and education project, not investment advice.
+MarketLens brings SEC quarterly financials and daily stock prices together for ten
+companies. Explore profitability, liquidity, cash flow and post-filing price changes
+in a React dashboard served by FastAPI and MySQL. Phase 3 covers historical analysis
+and scheduled batch ingestion. Prediction models remain future work.
+
+[Phase 3 architecture and validation](docs/phase3.md) · [Financial views](docs/financial_views.md) · [CI workflow](.github/workflows/ci.yml)
 
 ## Quick start
-```bash
-python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
-cp .env.example .env                                    # then edit SEC_USER_AGENT
-pytest                                                  # all tests should pass
-python -m marketlens.ingestion.live_poller --once       # first run = backfill
-python -m marketlens.ingestion.live_poller              # keep polling (Ctrl+C to stop)
-python -m marketlens.ingestion.fsds --from 2025q4 --to 2026q3 --summarize
-```
-Data lands in `data/` (gitignored). SEC data is public; follow the SEC fair-access rules.
+
+For an initialized database, start Docker Desktop, run `docker compose up -d --build --wait`
+and open [the dashboard](http://127.0.0.1:8080/). For a new installation follow the
+[bootstrap guide](docs/phase3.md#first-installation) before starting the API.
+
+Use the data for research and education. Keep quotes, credentials and generated files local.
 
 ## Run the financial API with Docker Compose
 
@@ -27,7 +27,7 @@ The API health check needs the financial views. For a fresh database, first run
 `docker compose up -d mysql`, load the Gold CSV and follow
 [the view setup](docs/financial_views.md). Rebuild after Python edits with
 `docker compose up -d --build api`. Inspect logs with `docker compose logs --tail 50 api`.
-Use `docker compose stop` to stop both services while retaining the database.
+Use `docker compose stop` to stop all services while retaining the database.
 
 ## Run the React dashboard with Nginx
 
@@ -97,7 +97,7 @@ run `sql/integrated_views.sql` in the marketlens schema. Rebuild with
 `docker compose up -d --build --wait` and open http://127.0.0.1:8080/#dashboard.
 
 Choose a company and standalone quarterly filing. Return calculations start at
-the first observed adjusted close strictly after the filing date, because filing
+the first observed adjusted close within seven calendar days strictly after the filing date, because filing
 times are unavailable. Horizons count subsequent trading sessions. Missing
 horizons stay blank or display a dash. The latest quote and company table
 remain current when selecting older filings. These historical comparisons
@@ -107,3 +107,113 @@ The filings API under `/api/v1/filings` serves the list, company history at
 `/{ticker}`, and adjusted closes at `/{ticker}/{adsh}/prices`.
 `vw_daily_fundamentals` joins daily prices to previously filed quarterly data
 and excludes forward returns.
+
+## Phase 3 history and daily refresh
+
+Run from the repository root with the project virtual environment, SEC_USER_AGENT in .env,
+data/bronze/sec/universe.csv and the existing local MySQL setup. Apply sql/integrated_views.sql
+once after upgrading. Keep Docker Desktop running.
+
+```powershell
+docker compose up -d --wait
+.venv\Scripts\python.exe scripts/refresh_marketlens.py
+.venv\Scripts\python.exe scripts/refresh_marketlens.py --cached --apply
+```
+
+The first Python command downloads and validates local snapshots without writing MySQL.
+The second publishes from cache. For subsequent daily batch updates run
+`.venv\Scripts\python.exe scripts/refresh_marketlens.py --apply` without --cached.
+This does not schedule itself. If using Windows Task Scheduler, use the absolute virtual
+environment python.exe, arguments `scripts/refresh_marketlens.py --apply`, and the repository
+root as Start in. Avoid overlapping runs.
+
+Check data/history/last_refresh.json after each run. Financial inserts and price updates
+commit separately. If a later check fails, inspect the error before retrying from cache.
+Existing filing keys are preserved. A new accession for an existing quarter requires review.
+
+- review_queue.csv lists missing metrics, nonzero annual revenue and net income differences
+  and unavailable return windows. Multiple issues can refer to the same quarter.
+- annual_reconciliation.csv compares fiscal totals with quarterly sums. Blank means unavailable.
+- filing_returns_audit.csv uses the first close strictly after filing within seven calendar
+  days. Forward returns are evaluation outcomes and must stay out of predictive inputs.
+- daily_fundamentals.csv uses only filings dated before each trading day.
+- notebooks/databricks/05_history.py provides a separate optional cloud preview.
+  Local publication does not synchronize Databricks.
+
+### Historical quality checks
+
+The local financial snapshot preserves standalone disclosures. See data/history/filing_differences.csv
+for the difference between each disclosed quarter and the change in cumulative amounts.
+Use annual filings for fiscal totals when these differ. Never force the difference into Q4.
+
+quarterly_history.csv records cash_basis (continuing operations only when a consolidated
+figure is unavailable and no discontinued cash flow tag exists). A combined basis adds
+disclosed discontinued cash flow for the exact same period. Review this column before
+comparing cash flows. Walmart uses net sales in the historical series.
+When the revenue tag changes, same_filing denotes a matching prior-year quarter
+reported under the new tag in the current filing. Unsupported comparisons stay blank.
+
+For databases populated before these fixes, run scripts/repair_history.py with the project
+Python interpreter after generating the snapshot. Review the count before adding --apply.
+The repair backs up MySQL rows under data/history and checks formulas before committing.
+Run scripts/audit_history.py to regenerate the review queue afterward.
+
+### Ten-year Databricks snapshot and freshness
+
+Run `python scripts/package_history.py` to build data/history/MarketLens_FY2016_2025.py.
+The generated notebook embeds the 400 FY2016â€“2025 quarters and publishes on Run all.
+It compares all columns with workspace.default.gold_financial_history and stops on conflicts.
+The source notebook 05_history.py defaults to preview. Keep embedded data out of Git.
+
+Run `python scripts/check_freshness.py --strict` to check local CSV dates and return a
+nonzero status on warnings. Regular refreshes write data/history/freshness.csv in warning
+mode. Calendar-day limits are 5 for prices and 135 for filings. These are heuristics,
+not exchange calendars or statutory deadlines. This check does not query Databricks.
+
+### Incremental refresh and optional Windows scheduling
+
+Run `.venv\Scripts\python.exe scripts/refresh_marketlens.py --apply` from the project root.
+By default the SEC submissions index is checked per CIK. Unchanged 10-Q and 10-K
+accessions reuse local Company Facts. A new filing triggers a company snapshot download.
+Exxon has two CIKs. Accessions already held under the same ticker are recognized.
+Amendments and corrections under existing IDs need separate review. The financial
+loader inserts missing quarters only. It does not rewrite previously published filings.
+
+Prices recheck ten cached sessions plus subsequent completed UTC dates. A changed
+adjustment, dividend or split can trigger a full download for the affected company.
+Indicators are recalculated locally. All ten calendars must agree before replacing
+quote files. MySQL compares the full price snapshot and writes changed or new rows.
+Use --full to recheck older source corrections, or --cached to reuse existing snapshots.
+These modes are mutually exclusive. Neither updates cloud tables automatically.
+
+For Windows scheduling, preview with `.\scripts\schedule_refresh.ps1 -WhatIf`.
+Omit -WhatIf to register the daily task for 10:30 AM local time or pass -At "HH:mm".
+The task requires a signed-in user, the configured project environment, network
+access and an initialized Docker MySQL volume. The launcher starts Docker Desktop and MySQL if needed. Check data/history/last_refresh.json and
+freshness.csv after each run. Do not overlap manual and scheduled runs.
+Keep unavailable values null, including initial rolling windows and unavailable
+return horizons. Missing cash flows and growth rates must not be interpreted as zero.
+
+### Operating the daily refresh
+
+Windows Task Scheduler runs MarketLens daily refresh while the current user is signed in.
+Missed runs can start when available. Failures retry twice at 30-minute intervals.
+The task ignores overlapping triggers, runs on battery and stops after one hour.
+It updates local MySQL and the offline reports only. Inspect data/history/daily.log
+for startup failures before relying on last_refresh.json. A freshness warning alone
+does not fail the task. Check freshness.csv for stale or missing data.
+
+```powershell
+Get-ScheduledTaskInfo -TaskName "MarketLens daily refresh"
+Disable-ScheduledTask -TaskName "MarketLens daily refresh"
+Enable-ScheduledTask -TaskName "MarketLens daily refresh"
+```
+
+The last two commands pause and resume future runs respectively.
+After the audit, scripts/check_coverage.py generates data/history/integrated_coverage.csv.
+core_available requires a strictly earlier filing, core financials and complete rolling
+indicators. all_available also requires cash flow and revenue growth. At the Dec 29,
+2026 price cutoff, 26,925 and 24,621 sessions respectively met these checks.
+Missing counts overlap. Keep unmatched sessions and incomplete event windows visible
+for audit and exclude them from analyses requiring those fields. Never fill from
+future disclosures. Zero cash flow and zero growth are valid observations.

@@ -15,8 +15,8 @@ at query time. Callers need read access to the underlying objects.
 - The quarterly view selects qtrs = 1 and keeps the newest filing by filed date
   and accession number per ticker and period. Historical amendments can change
   results. For backtesting, filter by filing availability before choosing a filing.
-- The latest view returns each company's newest standalone quarter. In this
-  snapshot MSFT ends in March, seven companies in June and two in July 2026.
+- The latest view returns each company's newest standalone quarter. Check the period
+  and filing dates for each company before comparing results.
 - Profitability ranks compare companies ending on the same date. Equal values
   share a rank. Missing returns remain unranked. Returns are quarterly.
 - Liquidity includes working capital in USD. Cash flow includes the source,

@@ -19,6 +19,7 @@ SELECT f.ticker, f.adsh, f.period, f.filed, f.revenue, f.net_income,
 FROM gold_financial_ratios f
 LEFT JOIN sessions p ON p.ticker = f.ticker AND p.date = (
     SELECT MIN(g.date) FROM gold_prices g WHERE g.ticker = f.ticker AND g.date > f.filed
+    AND g.date <= DATE_ADD(f.filed, INTERVAL 7 DAY)
 )
 WHERE f.qtrs = 1;
 

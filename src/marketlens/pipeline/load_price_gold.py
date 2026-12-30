@@ -73,7 +73,7 @@ def read_export(path, sessions=2755):
     return rows
 
 
-def load(db, rows):
+def load(db, rows, *, expected_total=None):
     types = {"ticker": "VARCHAR(20)", "date": "DATE", "volume": "BIGINT"}
     fields = ", ".join(
         f"`{k}` {types.get(k, 'DOUBLE')}" + ("" if k in WARMUP else " NOT NULL") for k in COLUMNS
@@ -95,7 +95,7 @@ def load(db, rows):
                 )
             cur.execute("SELECT COUNT(*), COUNT(DISTINCT ticker) FROM gold_prices")
             counts = cur.fetchone()
-            if counts != (len(rows), len(TICKERS)):
+            if counts != (len(rows) if expected_total is None else expected_total, len(TICKERS)):
                 raise ValueError("Unexpected MySQL totals. Rolling back the import.")
             db.commit()
             return counts

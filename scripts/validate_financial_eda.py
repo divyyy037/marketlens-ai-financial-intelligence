@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from marketlens.pipeline.load_financial_gold import connect
+from marketlens.pipeline.load_financial_gold import ROOT, connect
 
 
 def validate(data):
@@ -35,15 +35,31 @@ def validate(data):
     ]:
         expected[name] = 200 * q.net_income / (start + end).where((start > 0) & (end > 0))
     expected["free_cash_flow"] = q.operating_cash_flow.astype(float) - q.capex.astype(float)
+    history = ROOT / "data/history/quarterly_history.csv"
+    historical_ids = set()
+    if history.exists():
+        source = pd.read_csv(history).sort_values(["ticker", "period"])
+        historical_ids = set(source.adsh)
+        prior_tag = source.groupby("ticker").revenue_tag.shift(4)
+        incompatible = source.loc[prior_tag.notna() & source.revenue_tag.ne(prior_tag), "adsh"]
+        if "revenue_comparison_source" in source:
+            incompatible = source.loc[source.revenue_comparison_source.eq("incompatible"), "adsh"]
+        expected["revenue_growth_yoy_pct"].loc[q.adsh.isin(incompatible)] = np.nan
     for i, row in q.loc[q.fcf_source == "derived"].iterrows():
         cumulative = data.loc[
             (data.ticker == row.ticker) & (data.adsh == row.adsh) & (data.qtrs > 1)
-        ].squeeze(axis=0)
+        ]
+        if cumulative.empty and row.adsh in historical_ids:
+            continue  # Historical imports contain standalone rows only.
+        cumulative = cumulative.squeeze(axis=0)
         prior = data.loc[
             (data.ticker == row.ticker)
             & (data.adsh == row.prior_cash_adsh)
             & (data.qtrs == cumulative.qtrs - 1)
-        ].squeeze(axis=0)
+        ]
+        if prior.empty and row.adsh in historical_ids:
+            continue
+        prior = prior.squeeze(axis=0)
         expected["free_cash_flow"].at[i] = (
             float(cumulative.operating_cash_flow)
             - float(prior.operating_cash_flow)
