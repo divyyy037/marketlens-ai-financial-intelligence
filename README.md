@@ -230,3 +230,67 @@ See [historical trends and anomaly checks](docs/phase4.md) on the [Financial hea
 
 [Financial news](http://127.0.0.1:8080/#news) shows daily company and market
 headlines with local FinBERT sentiment. See [Phase 4.8 setup](docs/phase4.md#48--daily-financial-news).
+
+## Phase 5 — Company research
+
+Open [Company research](http://127.0.0.1:8080/#research), choose a company and
+expand a question. Download brief saves every answer and its references as
+plain text, including answers that are collapsed on screen.
+
+**Interview summary**
+
+I built a research page that turns quarterly filings into short answers.
+It compares sales with the same fiscal quarter last year, explains profit
+and cash left after investment, and shows our health score. I match the
+forecast to the latest filing ID so an older estimate cannot be shown as
+current. I keep screened news separate and link back to the publisher.
+
+**How it works**
+
+React calculates quick answers directly. For open questions FastAPI retrieves
+company records and sends them with the question to a local language model.
+This is retrieval-augmented generation (RAG). Check the sources under each
+answer. Generated explanations can be wrong even with correct inputs.
+
+### Start the optional local assistant
+
+Save [Qwen2.5 3B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/blob/main/qwen2.5-3b-instruct-q4_k_m.gguf)
+as `data/models/qwen2.5-3b-instruct-q4_k_m.gguf` (about 2.1 GB). Review the
+model licence before redistribution. Run from the repository root.
+
+```powershell
+docker compose --profile research up -d --build
+```
+
+The llama.cpp server is internal to Docker. Questions stay on the local stack.
+Without the profile quick questions and direct calculations still work. Open
+questions use up to four matched quarters per company, or recent results and
+the prior-year comparison by default. Forecasts and screened headlines are
+separate from statements. Some companies lack prices. The assistant does
+not browse the web, read entire filings or remember previous questions.
+
+Run the frontend checks from the repository root with
+`npm --prefix frontend test`.
+
+### Compare companies, ask questions and export a PDF
+
+Select a second company with **Compare with** to see sales, profit, margin,
+free cash flow and health scores side by side. Each column uses that company’s
+latest reported quarter. The dates can differ. A margin of 12% versus 9%
+is a difference of 3 percentage points. Sales growth uses the same fiscal
+quarter one year earlier for each company.
+
+**Ask MarketLens** accepts short questions such as “Was it profitable?”,
+“How much free cash flow was left?” or “What is the next quarter forecast?”.
+Select the companies first. Include the period in your question. Check the displayed company and period.
+
+**Download PDF** creates a summary, score bars, screened news links and a
+page of answers with filing references per company. **Download brief** saves
+plain text instead. The browser loads jsPDF only when a PDF is requested.
+
+**Interview explanation**
+
+I used React to manage the company selections and FastAPI to supply the
+figures. I combined exact calculations with local AI explanations. I used Vitest to check the calculations, React
+Testing Library to simulate user actions, and Docker with Nginx to serve
+the dashboard.

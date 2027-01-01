@@ -1,4 +1,5 @@
 import json
+import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from .integrated import integrated
 from .news_policy import POLICY, source_class, watchlist
 from .prices import prices
 from .relevance import relevance
+from .research import Question, explain, retrieve
 from .schemas import DatabaseHealth, ErrorResponse, Health, Home
 from .signals import read_news, scenario
 
@@ -76,6 +78,43 @@ def financial_health():
     if view.get("quarterly"):
         report["warnings"] = warnings_for(view)
     return JSONResponse(report, headers={"Cache-Control": "no-store"})
+
+
+@app.post("/api/v1/research")
+def research(query: Question):
+    data = json.loads(financial_health().body)
+    companies = {c["ticker"]: c for c in data.get("intelligence", {}).get("rows", [])}
+    try:
+        articles = json.loads(news().body)["articles"]
+    except HTTPException:
+        articles = []
+    facts, sources = [], []
+    for ticker in dict.fromkeys(query.tickers):
+        company = companies.get(ticker)
+        if not company or not company.get("history"):
+            raise HTTPException(404, "Company history unavailable")
+        context, refs = retrieve(company, query.question, data.get("outlook", []), articles)
+        if re.search(r"\b(price|prices|share|shares|stock|volatility|trading)\b", query.question, re.IGNORECASE):
+            try:
+                prices_found = database.fetch_rows(
+                    "SELECT date, adj_close, return_1d_pct, return_20d_pct "
+                    "FROM vw_latest_prices WHERE ticker=%s", (ticker,)
+                )
+            except HTTPException:
+                prices_found = []
+            if prices_found:
+                snapshot = {k: str(v) for k, v in prices_found[0].items() if v is not None}
+                context["Latest saved share price (USD, not live)"] = snapshot
+                refs.append(f"{company['name']} · MarketLens price history · {snapshot['date']}")
+        facts.append(context)
+        sources.extend(refs)
+    if not sources:
+        return {"answer": "No filings found for that fiscal period.", "sources": []}
+    try:
+        reply = explain(query.question, facts)
+    except (OSError, ValueError, KeyError, IndexError) as exc:
+        raise HTTPException(503, "Local language model unavailable") from exc
+    return {"answer": reply, "sources": sources, "records": facts}
 
 
 @app.get("/api/v1/news", response_class=JSONResponse)

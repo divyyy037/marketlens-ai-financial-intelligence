@@ -14,6 +14,7 @@ const Trends = lazy(() => import("./components/Trends"));
 const Prices = lazy(() => import("./components/Prices"));
 const News = lazy(() => import("./components/News"));
 const Health = lazy(() => import("./components/Health"));
+const Research = lazy(() => import("./components/Research"));
 const Integrated = lazy(() => import("./components/Integrated"));
 import MarginRanking from "./components/MarginRanking";
 import CompanyTable from "./components/CompanyTable";
@@ -33,7 +34,7 @@ export default function App() {
   const [period, setPeriod] = useState("");
   const [revision, reload] = useState(0);
   const showPrices = page === "prices";
-  const health = page === "health" || page === "news";
+  const health = ["health", "news", "research"].includes(page);
   const combined = page === "dashboard";
   useEffect(() => {
     if (health || showPrices || combined) return;
@@ -96,7 +97,8 @@ export default function App() {
         <main className="min-w-0 py-6">
           {health ? (
             <Suspense fallback={<p role="status">Loading report...</p>}>
-              {page === "news" ? <News revision={revision} get={get} focus={focus} select={setFocus} /> : <Health revision={revision} get={get} ticker={focus || ticker} select={setFocus} />}
+              {page === "research" ? <Research revision={revision} get={get} ticker={focus || ticker} select={setFocus} /> :
+                page === "news" ? <News revision={revision} get={get} focus={focus} select={setFocus} /> : <Health revision={revision} get={get} ticker={focus || ticker} select={setFocus} />}
             </Suspense>
           ) : combined ? (
             <Suspense fallback={<p role="status">Loading dashboard…</p>}>

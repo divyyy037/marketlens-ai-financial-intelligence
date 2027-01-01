@@ -1,5 +1,12 @@
 name: marketlens
 services:
+  assistant:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    profiles: ["research"]
+    command: ["-m", "/models/qwen2.5-3b-instruct-q4_k_m.gguf", "-c", "4096", "-np", "1", "-t", "4", "--host", "0.0.0.0", "--port", "8080"]
+    volumes:
+      - ./data/models/qwen2.5-3b-instruct-q4_k_m.gguf:/models/qwen2.5-3b-instruct-q4_k_m.gguf:ro
+
   mysql:
     image: mysql:8.4
     environment:
