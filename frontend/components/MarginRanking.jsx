@@ -1,3 +1,4 @@
+import Term from "./Term";
 import { fmt, date, names } from "../format";
 export default function MarginRanking({ peers, row }) {
   const scale = Math.max(
@@ -6,7 +7,7 @@ export default function MarginRanking({ peers, row }) {
   );
   return (
     <article>
-      <h2>Net margin ranking</h2>
+      <h2><Term>Net margin ranking</Term></h2>
       <p>
         {date(row.period)} · {peers.length} companies
       </p>

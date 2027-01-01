@@ -1,3 +1,4 @@
+import Term from "./Term";
 import { useState } from "react";
 import { fmt, date, names } from "../format";
 export default function CompanyTable({ latest, row, select }) {
@@ -82,7 +83,7 @@ export default function CompanyTable({ latest, row, select }) {
                 return (
                   <th key={key} aria-sort={active ? direction : "none"}>
                     <button onClick={() => setOrder({key, dir: active ? -order.dir : -1})}>
-                      {h} <span aria-hidden="true">{active ? (order.dir === 1 ? "↑" : "↓") : "↕"}</span>
+                      <Term>{h}</Term> <span aria-hidden="true">{active ? (order.dir === 1 ? "↑" : "↓") : "↕"}</span>
                     </button>
                   </th>
                 );

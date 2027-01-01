@@ -80,7 +80,7 @@ def company_snapshot(client, path, cik, refresh, full=False, related=()):
     return source
 
 
-def filings(folder, refresh=False, full=False):
+def filings(folder, refresh=False, full=False, *, since=None):
     settings = load_settings()
     client = SecClient(settings.user_agent)
     rows = []
@@ -105,6 +105,12 @@ def filings(folder, refresh=False, full=False):
                 if key not in periods or fact["end"] > periods[key]["end"]:
                     periods[key] = fact
         for key, report in periods.items():
+            if since and (
+                report["end"] < since
+                or report["fp"] not in ("Q1", "Q2", "Q3", "FY")
+                or (report["form"] == "10-K") != (report["fp"] == "FY")
+            ):
+                continue
             record = dict(
                 company,
                 adsh=key,
@@ -170,6 +176,7 @@ def filings(folder, refresh=False, full=False):
                     record[cash + "_tag"] = TAGS[cash][0]
                     record["cash_basis"] = "combined"
                 elif discontinued in facts:
+                    record["continuing_cash_only"] = record[cash]
                     record.pop(cash)
                     record.pop(cash + "_tag")
                 else:
@@ -306,6 +313,10 @@ def main():
     )
     quarterly.to_csv(output / "financial_quarters.csv", index=False)
     reports.to_csv(output / "financial_filings.csv", index=False)
+    annual_reports = pd.concat([reports, recent])
+    annual_reports.loc[annual_reports.form.eq("10-K")].to_csv(
+        output / "annual_reports.csv", index=False
+    )
 
 
 if __name__ == "__main__":

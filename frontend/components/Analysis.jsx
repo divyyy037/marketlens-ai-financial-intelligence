@@ -1,3 +1,4 @@
+import Term from "./Term";
 import { useEffect, useState } from "react";
 
 import { date, fmt, names } from "../format";
@@ -32,7 +33,7 @@ function Statement({ rows }) {
         <tbody>
           {fields.map(([label, key, unit]) => (
             <tr key={key}>
-              <td>{label}</td>
+              <td><Term>{label}</Term></td>
               {rows.map((r) => (
                 <td key={r.ticker}>{fmt(r[key], unit)}</td>
               ))}

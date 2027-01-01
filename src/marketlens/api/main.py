@@ -1,10 +1,19 @@
-from fastapi import FastAPI
+import json
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import JSONResponse
 
 from . import database
+from .early_warning import unified, warnings_for
 from .financial import financial
 from .integrated import integrated
+from .news_policy import POLICY, source_class, watchlist
 from .prices import prices
+from .relevance import relevance
 from .schemas import DatabaseHealth, ErrorResponse, Health, Home
+from .signals import read_news, scenario
 
 app = FastAPI(
     title="MarketLens API",
@@ -40,3 +49,52 @@ def database_health():
 app.include_router(financial)
 app.include_router(prices)
 app.include_router(integrated)
+
+HEALTH_REPORT = Path(__file__).resolve().parents[3] / "data/health/scores.json"
+
+
+@app.get("/api/v1/financial-health", response_class=JSONResponse)
+def financial_health():
+    """Latest generated statement scores, component values and fiscal history."""
+    if not HEALTH_REPORT.is_file():
+        raise HTTPException(503, "Financial health report has not been generated")
+    report = json.loads(HEALTH_REPORT.read_text(encoding="utf8"))
+    comparison = HEALTH_REPORT.with_name("intelligence.json")
+    view = report
+    if comparison.is_file():
+        expanded = json.loads(comparison.read_text(encoding="utf8"))
+        view = unified(report, expanded)
+        if not report.get("coverage_notice"):
+            report["intelligence"] = {
+                k: v for k, v in expanded.items() if k in ("generated", "rows")
+            }
+            report["outlook"] = view.get("outlook", [])
+    report.pop("backtest", None)
+    inputs = read_news(HEALTH_REPORT.with_name("news.json"), datetime.now(timezone.utc))
+    for row in report.get("outlook", []):
+        row["signals"] = scenario(row, inputs)
+    if view.get("quarterly"):
+        report["warnings"] = warnings_for(view)
+    return JSONResponse(report, headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/v1/news", response_class=JSONResponse)
+def news():
+    """Last successful seven-day headline snapshot."""
+    path = HEALTH_REPORT.with_name("news.json")
+    if not path.is_file():
+        raise HTTPException(503, "News snapshot unavailable")
+    report = json.loads(path.read_text(encoding="utf8"))
+    if report.get("policy") != POLICY:
+        raise HTTPException(503, "Screened news unavailable")
+    now = datetime.now(timezone.utc)
+    report["articles"] = [
+        dict(r, relevance=rating)
+        for r in report["articles"]
+        if r.get("source_class")
+        and (rating := relevance(r["title"], r["tickers"]))
+        and source_class(r["title"], r["url"], r["publisher"]) == r["source_class"]
+        and now - timedelta(days=7) <= datetime.fromisoformat(r["published"]) <= now
+    ]
+    report["watchlist"] = watchlist(report.get("watchlist", []), report["articles"], now)
+    return JSONResponse(report, headers={"Cache-Control": "no-store"})

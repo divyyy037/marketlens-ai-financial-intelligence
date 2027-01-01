@@ -1,3 +1,4 @@
+import Term from "./Term";
 import { useEffect, useState } from "react";
 import { Activity, Banknote, TrendingUp, TrendingDown } from "lucide-react";
 import { ResponsiveContainer, LineChart, CartesianGrid, Line, Tooltip, XAxis, YAxis } from "recharts";
@@ -59,7 +60,11 @@ export default function Prices({ get, ticker, select }) {
     </div>
     <article>
       <div className="flex flex-wrap justify-between items-center gap-3">
-        <h2>{metric} · {unit}</h2>
+        <h2><Term>{metric+" · "+unit}</Term></h2>
+        <p>{{"Adjusted price":"The smoother lines show the average price over 20 or 50 trading days.",
+          Volatility:"Higher values mean bigger price swings, up or down.",
+          Drawdown:"A reading of −10% means the price is 10% below its earlier peak.",
+          Volume:"Higher values mean more shares changed hands that day."}[metric]}</p>
         <select aria-label="Price indicator" value={metric} onChange={e => setMetric(e.target.value)}>
           {Object.keys(charts).map(k => <option key={k}>{k}</option>)}
         </select>
@@ -79,14 +84,14 @@ export default function Prices({ get, ticker, select }) {
     </article>
     <div className="grid xl:grid-cols-2 gap-4 mt-4">
       <article className="overflow-auto"><h2>Market snapshot</h2><p>Choose a company to explore its history.</p>
-        <table><thead><tr><th>Company</th><th>1 day</th><th>20 days</th><th>Rel. volume</th></tr></thead>
+        <table><thead><tr><th>Company</th><th>1 day</th><th>20 days</th><th><Term>Rel. volume</Term></th></tr></thead>
         <tbody>{latest.map(r=><tr key={r.ticker} className={ticker===r.ticker?"bg-teal-50":""}>
           <td><button className="text-teal-700 font-bold underline" onClick={()=>select(r.ticker)}>{names[r.ticker] ?? r.ticker}</button></td>
           <td>{fmt(r.return_1d_pct)}</td><td>{fmt(r.return_20d_pct)}</td><td>{fmt(r.relative_volume,"×")}</td>
         </tr>)}</tbody></table>
       </article>
       <article className="overflow-auto"><h2>{names[ticker] ?? ticker} · Latest 12 months</h2><p>Last available session per month. Latest month may be partial.</p>
-        <table><thead><tr><th>Date</th><th>Adj. USD</th><th>Return</th></tr></thead>
+        <table><thead><tr><th>Date</th><th><Term>Adj. USD</Term></th><th><Term>Return</Term></th></tr></thead>
         <tbody>{[...monthly].reverse().map(r=><tr key={r.date}><td>{r.date}</td><td>{fmt(r.adj_close,"")}</td><td>{fmt(r.monthly_return_pct)}</td></tr>)}</tbody></table>
       </article>
     </div>

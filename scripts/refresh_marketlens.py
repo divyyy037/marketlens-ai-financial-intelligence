@@ -47,6 +47,9 @@ def main():
             run("check_coverage")
             run("financial_eda")
             run("price_eda")
+            run("financial_health")
+            if not args.cached:
+                run("news_outlook")
         state["result"] = "published" if args.apply else "validated"
     except Exception:
         state["result"] = "failed"

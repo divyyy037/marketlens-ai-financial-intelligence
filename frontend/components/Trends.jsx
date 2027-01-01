@@ -1,3 +1,4 @@
+import Term from "./Term";
 import {
   BarChart,
   Bar,
@@ -27,7 +28,7 @@ export default function Trends({ history }) {
         ],
       ].map(([title, unit, keys]) => (
         <article className="min-w-0" key={title}>
-          <h2>{title}</h2>
+          <h2><Term>{title}</Term></h2>
           <p>
             All available quarters · {unit === "B" ? "USD billions" : "Percent"}
           </p>

@@ -20,6 +20,8 @@ services:
 
   api:
     build: .
+    volumes:
+      - ./data/health:/app/data/health:ro
     depends_on:
       mysql:
         condition: service_healthy

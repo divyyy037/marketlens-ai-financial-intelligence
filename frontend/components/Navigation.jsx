@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
   Layers,
+  HeartPulse,
+  Newspaper,
   ChartColumn,
   Columns2,
   FileText,
@@ -12,6 +14,8 @@ import {
 } from "lucide-react";
 const pages = [
   ["dashboard", "Dashboard", Layers],
+  ["health", "Financial health", HeartPulse],
+  ["news", "Financial news", Newspaper],
   ["overview", "Overview", LayoutDashboard],
   ["prices", "Prices", ChartLine],
   ["trends", "Trends", ChartColumn],

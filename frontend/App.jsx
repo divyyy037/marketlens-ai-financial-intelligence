@@ -12,6 +12,8 @@ import MetricCard from "./components/MetricCard";
 const PerformanceChart = lazy(() => import("./components/PerformanceChart"));
 const Trends = lazy(() => import("./components/Trends"));
 const Prices = lazy(() => import("./components/Prices"));
+const News = lazy(() => import("./components/News"));
+const Health = lazy(() => import("./components/Health"));
 const Integrated = lazy(() => import("./components/Integrated"));
 import MarginRanking from "./components/MarginRanking";
 import CompanyTable from "./components/CompanyTable";
@@ -27,12 +29,14 @@ export default function App() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
   const [ticker, choose] = useState("AAPL");
+  const [focus, setFocus] = useState("");
   const [period, setPeriod] = useState("");
   const [revision, reload] = useState(0);
   const showPrices = page === "prices";
+  const health = page === "health" || page === "news";
   const combined = page === "dashboard";
   useEffect(() => {
-    if (showPrices || combined) return;
+    if (health || showPrices || combined) return;
     const controller = new AbortController();
     const { signal } = controller;
     async function load() {
@@ -62,8 +66,9 @@ export default function App() {
       if (!signal.aborted) setError(true);
     });
     return () => controller.abort();
-  }, [ticker, revision, showPrices, combined]);
+  }, [ticker, revision, showPrices, combined, health]);
   function select(t) {
+    setFocus(t);
     setPeriod("");
     choose(t);
   }
@@ -89,7 +94,11 @@ export default function App() {
       <div className="shell">
         <Navigation page={page} />
         <main className="min-w-0 py-6">
-          {combined ? (
+          {health ? (
+            <Suspense fallback={<p role="status">Loading report...</p>}>
+              {page === "news" ? <News revision={revision} get={get} focus={focus} select={setFocus} /> : <Health revision={revision} get={get} ticker={focus || ticker} select={setFocus} />}
+            </Suspense>
+          ) : combined ? (
             <Suspense fallback={<p role="status">Loading dashboard…</p>}>
               <Integrated key={revision} get={get} ticker={ticker} select={select} />
             </Suspense>
@@ -178,7 +187,7 @@ function Dashboard({
         </div>
       </div>
       {page === "trends" ? (
-        <Suspense fallback={<p role="status">Loading chart�</p>}>
+        <Suspense fallback={<p role="status">Loading chart…</p>}>
           <Trends history={history} />
         </Suspense>
       ) : page === "compare" ? (
@@ -223,7 +232,7 @@ function Dashboard({
             />
           </div>
           <div className="grid lg:grid-cols-2 gap-4 my-4">
-            <Suspense fallback={<p role="status">Loading chart�</p>}>
+            <Suspense fallback={<p role="status">Loading chart…</p>}>
               <PerformanceChart history={history} />
             </Suspense>
             <MarginRanking peers={peers} row={row} />

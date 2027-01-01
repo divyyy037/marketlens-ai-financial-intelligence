@@ -27,6 +27,18 @@ def main():
 
         print(datetime.now(timezone.utc), "Starting scheduled refresh", file=log, flush=True)
         try:
+            subprocess.run(
+                [python, "-u", "scripts/refresh_news.py"],
+                cwd=ROOT,
+                timeout=600,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                check=True,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+        except (OSError, subprocess.SubprocessError) as error:
+            print("News refresh failed, continuing financial refresh", error, file=log, flush=True)
+        try:
             if execute("docker", "info", "--format", "{{.ServerVersion}}", required=False):
                 execute("docker", "desktop", "start")
             execute(
@@ -42,6 +54,8 @@ def main():
                 "mysql",
             )
             execute(python, "-u", "scripts/refresh_marketlens.py", "--apply")
+            if execute(python, "-u", "scripts/train_loss.py", "--refresh", required=False):
+                print("Loss screen refresh failed. Check report dates.", file=log)
         except (OSError, subprocess.CalledProcessError) as error:
             print(datetime.now(timezone.utc), "Failed", error, file=log)
             return 1

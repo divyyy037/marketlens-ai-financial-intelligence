@@ -3,9 +3,17 @@
 MarketLens brings SEC quarterly financials and daily stock prices together for ten
 companies. Explore profitability, liquidity, cash flow and post-filing price changes
 in a React dashboard served by FastAPI and MySQL. Phase 3 covers historical analysis
-and scheduled batch ingestion. Prediction models remain future work.
+and scheduled batch ingestion. [Phase 4.1](docs/phase4.md) assesses company profitability, revenue, liquidity, debt and cash generation.
 
 [Phase 3 architecture and validation](docs/phase3.md) · [Financial views](docs/financial_views.md) · [CI workflow](.github/workflows/ci.yml)
+
+## Company financial health
+
+Open [Financial health](http://127.0.0.1:8080/#health) after the local refresh.
+Choose annual or quarterly statements and select a period to review profit, cash,
+liquidity, equity and the [scoring method](docs/phase4.md#health-score-v1).
+The dashboard reads a generated snapshot through a read-only Docker mount.
+Run the refresh again after changing the underlying data.
 
 ## Quick start
 
@@ -217,3 +225,8 @@ indicators. all_available also requires cash flow and revenue growth. At the Dec
 Missing counts overlap. Keep unmatched sessions and incomplete event windows visible
 for audit and exclude them from analyses requiring those fields. Never fill from
 future disclosures. Zero cash flow and zero growth are valid observations.
+
+See [historical trends and anomaly checks](docs/phase4.md) on the [Financial health dashboard](http://127.0.0.1:8080/#health).
+
+[Financial news](http://127.0.0.1:8080/#news) shows daily company and market
+headlines with local FinBERT sentiment. See [Phase 4.8 setup](docs/phase4.md#48--daily-financial-news).

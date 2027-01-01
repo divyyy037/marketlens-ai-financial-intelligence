@@ -1,3 +1,4 @@
+import Term from "./Term";
 import { useEffect, useState } from "react";
 import { Banknote, Wallet, Percent, ChartLine } from "lucide-react";
 import { ResponsiveContainer, LineChart, Line, CartesianGrid, ReferenceLine, XAxis, YAxis, Tooltip } from "recharts";
@@ -74,7 +75,7 @@ export default function Integrated({get, ticker, select}) {
       <MetricCard icon={ChartLine} label="Latest adjusted close" value={price?"$"+fmt(price.adj_close,""):"—"} detail={price?date(price.date):"Unavailable"}/>
     </div>
     <div className="grid lg:grid-cols-3 gap-4 my-4">
-      <article className="lg:col-span-2 min-w-0"><h2>Adjusted return after filing</h2>
+      <article className="lg:col-span-2 min-w-0"><h2><Term>Adjusted return after filing</Term></h2>
         <PricePath key={row.adsh} filing={row} get={get}/>
       </article>
       <article><h2>Return by horizon</h2>
@@ -92,7 +93,7 @@ export default function Integrated({get, ticker, select}) {
     <article><h2>Latest filing by company</h2>
       <p>Choose a company to see its latest filing. Reporting dates vary.</p>
       <div className="overflow-x-auto"><table>
-        <thead><tr>{["Company","Filed","Revenue","YoY growth","Net margin","1 session","5 sessions","20 sessions"].map(h=><th key={h}>{h}</th>)}</tr></thead>
+        <thead><tr>{["Company","Filed","Revenue","YoY growth","Net margin","1 session","5 sessions","20 sessions"].map(h=><th key={h}><Term>{h}</Term></th>)}</tr></thead>
         <tbody>{latest.map(r=><tr key={r.adsh} className={r.adsh===row.adsh?"bg-teal-50":""}>
           <td><button className="font-bold text-teal-800 underline" onClick={()=>{switchCompany(r.ticker);window.scrollTo(0,0);}}>{names[r.ticker]}</button></td>
           <td>{date(r.filed)}</td><td>{fmt(r.revenue,"B")}</td><td>{fmt(r.revenue_growth_yoy_pct)}</td><td>{fmt(r.net_margin_pct)}</td>
