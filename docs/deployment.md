@@ -23,7 +23,7 @@ GitHub stores code. Keep the local .env, MySQL volume, data folder and model
 outside Git. For a new machine, follow [data setup](phase3.md) and
 [financial health setup](phase4.md). Restore the prepared MySQL database and
 views or load them first. Generate scores.json, intelligence.json and news.json
-under data/health. See the [README](../README.md) for the optional Qwen file.
+under data/health. See the [assistant setup](operations.md#start-the-optional-local-assistant) for the optional Qwen file.
 This deployment script checks a populated installation. It cannot reconstruct
 private data from the repository.
 

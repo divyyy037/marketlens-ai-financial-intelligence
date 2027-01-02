@@ -26,7 +26,7 @@ FY2016–2025 snapshot. The daily job does not upload to Databricks.
 
 Use Python 3.12, PowerShell and Docker Desktop with Linux containers. Start at
 the repository root. Run this on a new checkout with an empty MySQL volume.
-If you already have data, use the [refresh instructions](../README.md#phase-3-history-and-daily-refresh).
+If you already have data, use the [refresh instructions](operations.md#phase-3-history-and-daily-refresh).
 
 ```powershell
 python -m venv .venv
@@ -114,4 +114,4 @@ docker compose exec -T frontend nginx -t
 
 For local Spark tests install the spark extra and a compatible JDK. CI runs
 Spark separately from the frontend and Docker jobs. CI uses no production data.
-Check [the operations guide](../README.md#operating-the-daily-refresh) for logs and retries.
+Check [the operations guide](operations.md#operating-the-daily-refresh) for logs and retries.
