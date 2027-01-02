@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script>
+      try {
+        const saved = localStorage.getItem("ml-theme");
+        document.documentElement.classList.toggle("night", saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
+      } catch {}
+    </script>
+    <title>MarketLens · Financials</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/main.jsx"></script>
+  </body>
+</html>

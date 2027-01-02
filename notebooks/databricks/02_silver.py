@@ -5,16 +5,18 @@
 # MAGIC The transformation code lives in `src/marketlens/pipeline/` (tested on a laptop);
 # MAGIC this notebook just runs it. Silver tables are rebuilt from Bronze every time, so re-running is safe.
 
+# MAGIC Set `REBUILD_SILVER` to True only to overwrite Silver tables in workspace.default.
+
+# COMMAND ----------
+REBUILD_SILVER = False
+if not REBUILD_SILVER:
+    dbutils.notebook.exit("Silver rebuild disabled.")
+
 # COMMAND ----------
 import os
 import sys
 
-CATALOG = "workspace"   # same values as in notebook 01
-SCHEMA = "default"
-
-
-def table(name: str) -> str:
-    return f"{CATALOG}.{SCHEMA}.{name}"
+from marketlens_config import table
 
 
 # COMMAND ----------
@@ -91,3 +93,11 @@ save(rejects, "silver_prices_rejects")
 print("clean rows:", spark.table(table("silver_prices")).count(),
       "| rejected rows:", spark.table(table("silver_prices_rejects")).count())
 display(spark.table(table("silver_prices_rejects")).limit(20))
+
+# COMMAND ----------
+# MAGIC %md ## Step 6 - Inspect Silver tables
+
+# COMMAND ----------
+display(spark.table(table("silver_prices")).limit(20))
+for name in ("bronze_universe", "bronze_fsds_sub", "bronze_fsds_num", "bronze_prices"):
+    print(table(name), spark.table(table(name)).count(), "rows")

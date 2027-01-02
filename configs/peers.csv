@@ -1,0 +1,65 @@
+ticker,name,group
+AAPL,Apple,Computer hardware
+DELL,Dell,Computer hardware
+HPQ,HP,Computer hardware
+AMZN,Amazon,Retail
+WMT,Walmart,Retail
+HD,Home Depot,Retail
+LOW,Lowe's,Retail
+NVDA,NVIDIA,Chips
+AVGO,Broadcom,Chips
+MU,Micron,Chips
+AMD,AMD,Chips
+INTC,Intel,Chips
+TXN,Texas Instruments,Chips
+QCOM,Qualcomm,Chips
+MSFT,Microsoft,Software
+ADBE,Adobe,Software
+PLTR,Palantir,Software
+ZM,Zoom,Software
+IBM,IBM,Enterprise technology
+CSCO,Cisco,Enterprise technology
+TSLA,Tesla,Automotive
+RIVN,Rivian,Automotive
+LCID,Lucid,Automotive
+GM,General Motors,Automotive
+F,Ford,Automotive
+JNJ,Johnson & Johnson,Healthcare
+LLY,Eli Lilly,Healthcare
+MRK,Merck,Healthcare
+GILD,Gilead,Healthcare
+ABT,Abbott,Healthcare
+PFE,Pfizer,Healthcare
+BMY,Bristol Myers Squibb,Healthcare
+MRNA,Moderna,Healthcare
+KO,Coca-Cola,Consumer staples
+PG,Procter & Gamble,Consumer staples
+CL,Colgate-Palmolive,Consumer staples
+KMB,Kimberly-Clark,Consumer staples
+XOM,ExxonMobil,Energy
+CVX,Chevron,Energy
+OXY,Occidental,Energy
+SLB,SLB,Energy
+CAT,Caterpillar,Industrial equipment
+BA,Boeing,Aerospace
+UBER,Uber,Mobility & delivery
+DASH,DoorDash,Mobility & delivery
+LYFT,Lyft,Mobility & delivery
+SNAP,Snap,Digital advertising
+META,Meta,Digital advertising
+GOOGL,Alphabet,Digital advertising
+PTON,Peloton,Consumer goods
+NKE,Nike,Consumer goods
+NFLX,Netflix,Entertainment
+DIS,Disney,Entertainment
+RBLX,Roblox,Entertainment
+CMCSA,Comcast,Communications
+VZ,Verizon,Communications
+MCD,McDonald's,Restaurants
+SBUX,Starbucks,Restaurants
+UPS,UPS,Logistics
+DAL,Delta Air Lines,Airlines
+UAL,United Airlines,Airlines
+LUV,Southwest Airlines,Airlines
+AAL,American Airlines,Airlines
+COIN,Coinbase,Digital assets

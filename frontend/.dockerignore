@@ -1,0 +1,12 @@
+**
+!package.json
+!companies.json
+!package-lock.json
+!index.html
+!*.js
+!*.jsx
+!*.css
+!components/
+!components/**/*.jsx
+!nginx.conf
+*.test.jsx

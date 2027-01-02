@@ -9,23 +9,22 @@
 # MAGIC * `raw/prices/`    the CSV files from `data/bronze/prices/`
 # MAGIC * `raw/universe/`  `universe.csv` from `data/bronze/sec/`
 
+# MAGIC Set `REBUILD_BRONZE` to True only to overwrite Bronze tables in workspace.default.
+
+# COMMAND ----------
+REBUILD_BRONZE = False
+if not REBUILD_BRONZE:
+    dbutils.notebook.exit("Bronze rebuild disabled.")
+
 # COMMAND ----------
 import os
 import zipfile
 
 from pyspark.sql import functions as F
 
-# CHANGE THESE if your catalog or schema has different names (see Catalog in the sidebar).
-CATALOG = "workspace"
-SCHEMA = "default"
-VOLUME = "marketlens"
+from marketlens_config import CATALOG, SCHEMA, VOLUME, table
 
 BASE = f"/Volumes/{CATALOG}/{SCHEMA}/{VOLUME}"
-
-
-def table(name: str) -> str:
-    """Full three-part table name: catalog.schema.table"""
-    return f"{CATALOG}.{SCHEMA}.{name}"
 
 
 # COMMAND ----------
