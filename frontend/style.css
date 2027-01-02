@@ -300,9 +300,6 @@ nav a[aria-current],
 .night .recharts-default-tooltip p {
   color: #10263d;
 }
-.night .recharts-bar:first-of-type path {
-  fill: #86acdf;
-}
 .night .recharts-cartesian-grid line {
   stroke: #35465a;
 }

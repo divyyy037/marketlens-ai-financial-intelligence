@@ -57,14 +57,14 @@ export default function HealthTrends({ row, history, events, choose }) {
             <YAxis width={82} tickLine={false} axisLine={false}
               tickFormatter={v => unit === "B" ? "$" + (v / 1e9).toFixed(1) + "B" : +v.toFixed(2) + unit} />
             <Tooltip formatter={v => fmt(v, unit)} labelFormatter={v => "FY " + v} />
-            <Line type="linear" dataKey={metric} stroke="#0d9488" strokeWidth={3} name={label}
+            <Line type="linear" dataKey={metric} stroke="var(--ink)" strokeWidth={3} name={label}
               isAnimationActive={false} dot={({cx,cy,payload}) => cy == null ? null :
                 <circle key={payload.fy} cx={cx} cy={cy} r={payload.alert ? 6 : 4}
-                  fill={payload.alert ? "#d97706" : "#0d9488"} stroke="white" strokeWidth={1.5} />} />
+                  fill={payload.alert ? "var(--mid)" : "var(--ink)"} stroke="white" strokeWidth={1.5} />} />
           </LineChart>
         </ResponsiveContainer> : <p>No comparable values for this metric.</p>}
       <p>Amber dots mark unusual values for screened metrics. A score change of at least 5 points sets the trend to improving or declining.</p>
-      <div className="overflow-x-auto">
+      <div className="filing-scroll">
         <table><thead><tr><th>Growth</th><th>1 year</th><th>3 yr annualized</th><th>5 yr annualized</th></tr></thead>
           <tbody>{["revenue","net_income"].map(k => <tr key={k}><td>{series[k][0]}</td>
             <td>{signed(row[k+"_growth_yoy_pct"],"%")}</td>

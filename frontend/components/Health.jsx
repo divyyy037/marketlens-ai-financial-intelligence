@@ -80,11 +80,11 @@ export default function Health({ revision, get, ticker, select }) {
     </div>
     {data.coverage_notice && <p role="status">{data.coverage_notice}</p>}
     <div className="grid lg:grid-cols-3 gap-4">
-      <article className="!bg-[#10263d] !text-white">
-        <small className="!text-[#69e6bb]"><Term>HEALTH SCORE</Term></small>
+      <article className="score-panel">
+        <small ><Term>HEALTH SCORE</Term></small>
         <div className="my-3"><strong className="text-5xl">{points(row.health_score)}</strong> / 100</div>
         {change != null && <div>{change > 0 ? "+" : ""}{points(change)} points vs {period(previous)}</div>}
-        <p className="!text-slate-300 mt-2">{row.components_available} of 4 components available</p>
+        <p className="mt-2">{row.components_available} of 4 components available</p>
       </article>
       <article className="lg:col-span-2">
         <h2>{row.profitability} · {period(row)}</h2>
@@ -122,12 +122,12 @@ export default function Health({ revision, get, ticker, select }) {
     {data.version >= 2 && <HealthTrends row={row} history={history} events={data.anomalies} choose={setId} />}
     <article className="overflow-x-auto">
       <h2>{mode === "annual" ? "Annual" : "Quarterly"} history</h2>
-      <table><thead><tr>{["Period","Revenue","Net income","Net margin","Free cash flow","Score","Flags"].map(s=><th key={s}><Term>{s}</Term></th>)}</tr></thead>
-      <tbody>{history.map(r=><tr key={r.adsh} className={r.adsh===row.adsh?"font-bold":""}>
+      <div className="filing-scroll"><table><thead><tr>{["Period","Revenue","Net income","Net margin","Free cash flow","Score","Flags"].map(s=><th key={s}><Term>{s}</Term></th>)}</tr></thead>
+      <tbody>{history.map(r=><tr key={r.adsh} className={r.adsh===row.adsh?"current-filing font-bold":""}>
         <td><button className="underline" onClick={()=>setId(r.adsh)}>{period(r)}</button></td>
         <td>{fmt(r.revenue,"B")}</td><td>{fmt(r.net_income,"B")}</td><td>{fmt(r.net_margin_pct)}</td>
         <td>{fmt(r.free_cash_flow,"B")}</td><td>{points(r.health_score)}</td><td>{r.metrics_checked ? r.alert_count : "—"}</td>
-      </tr>)}</tbody></table>
+      </tr>)}</tbody></table></div>
     </article>
     <p className="mt-4">SEC statements · Report generated {date(data.generated.slice(0,10))} · A dash means unavailable. The score describes reported results and does not forecast future performance.</p>
   </>;

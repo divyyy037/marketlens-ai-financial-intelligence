@@ -22,10 +22,10 @@ export function Comparison({group,table}) {
   const [a,b] = group.map(c => c.history.at(-1));
   const gap = a.net_margin_pct != null && b.net_margin_pct != null ?
     a.net_margin_pct - b.net_margin_pct : null;
-  return <article className="mb-4">
+  return <article className="ask-panel mb-4">
     <h2>Latest quarter side by side</h2>
     {a.period !== b.period && <p className="mb-3">These quarters ended on different dates. Seasonal differences can affect the comparison.</p>}
-    <div className="overflow-auto"><table>
+    <div className="filing-scroll"><table>
       <thead><tr><th>Measure</th>{group.map(c => <th key={c.ticker}>{c.name}<br/>{date(c.history.at(-1).period)}</th>)}</tr></thead>
       <tbody>{table.map(([label,x,y]) => <tr key={label}><td><Term>{label}</Term></td><td>{x}</td><td>{y}</td></tr>)}</tbody>
     </table></div>
@@ -85,7 +85,7 @@ function calculate(q, company) {
 }
 
 export function answer(question, records, companies) {
-  const q = question.trim().toLowerCase().replace(/['’]s\b/g,"");
+  const q = question.trim().toLowerCase().replace(/['’]s\b/g,"").replace(/\b(?:one|1)[ -]month\b/g,"monthly");
   if (/\b(stock|stocks|price|buy|sell|invest|dividends?|debt)\b/.test(q))
     return "I cover the latest quarterly results and the next quarter estimate. Try asking about sales or profit.";
   const named = companies.filter(c => [c.name,c.ticker].some(n =>
@@ -126,7 +126,7 @@ export function Assistant({records,companies}) {
     setEvidence(null);
     const direct = answer(q,records,companies);
     const simple = /^(profit|sales|revenue|did sales grow|was it profitable|how healthy is it|next quarter forecast)[?!.]*$/i.test(q.trim());
-    const numeric = /\b(average|avg|mean|monthly|per month|total)\b/i.test(q) &&
+    const numeric = /\b(average|avg|mean|monthly|(?:1|one|per)[ -]month|total)\b/i.test(q) &&
       !/\b(why|explain|compare|risk|impact|assets|liabilities|debt|versus|vs|forecast|margin)\b/i.test(q) &&
       /SEC ·|Incomplete data|multiple of three/.test(direct);
     if (simple || numeric || direct.startsWith("Select that company")) {
@@ -161,7 +161,7 @@ export function Assistant({records,companies}) {
     <div className="flex flex-wrap gap-2">{["Monthly average sales", "Did sales grow?", "Was it profitable?", "How healthy is it?", "Next quarter forecast?"].map(q=>
       <button key={q} className="rounded-full border border-slate-400/50 px-3 py-2 text-sm hover:bg-teal-500/10" onClick={()=>ask(q)}>{q}</button>)}</div>
     <div aria-live="polite">{result && <div className="mt-4 whitespace-pre-line leading-relaxed rounded-xl bg-slate-50 p-4">{result}</div>}</div>
-    {evidence?.records && <details className="mt-3"><summary className="cursor-pointer">Check the sources · AI explanations can be wrong</summary>
+    {evidence?.records && <details className="mt-3"><summary className="cursor-pointer">{evidence.calculated ? "Check the calculation · amounts in USD" : "Check the sources · AI explanations can be wrong"}</summary>
       {evidence.sources.map((source,i)=><p className="my-2" key={i}>{source}</p>)}
       {evidence.records.map(record=><div key={record.company}><h3 className="font-semibold">{record.company}</h3>
         {record["quarterly results"].map(row=><details key={row.ended}><summary className="cursor-pointer">{row.ended}</summary>

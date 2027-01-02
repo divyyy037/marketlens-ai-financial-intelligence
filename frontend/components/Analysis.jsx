@@ -18,9 +18,9 @@ const fields = [
   ["Capital expenditure", "capex", "B"],
   ["Free cash flow", "free_cash_flow", "B"],
 ];
-function Statement({ rows }) {
+function Statement({ rows, measures = fields }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="filing-scroll">
       <table>
         <thead>
           <tr>
@@ -31,7 +31,7 @@ function Statement({ rows }) {
           </tr>
         </thead>
         <tbody>
-          {fields.map(([label, key, unit]) => (
+          {measures.map(([label, key, unit]) => (
             <tr key={key}>
               <td><Term>{label}</Term></td>
               {rows.map((r) => (
@@ -53,7 +53,10 @@ export function Details({ row }) {
         Filed {date(row.filed)} · {row.adsh} · Cash flow inputs{" "}
         {row.fcf_source.replaceAll("_", " ")}
       </p>
-      <Statement rows={[row]} />
+      <div className="statement-grid">{[
+        ["01 / Earnings",0,4],["02 / Margins",4,7],["03 / Returns and liquidity",7,10],["04 / Cash movements",10,13]
+      ].map(([title,start,end])=><section key={title}><h3>{title}</h3>
+        <Statement rows={[row]} measures={fields.slice(start,end)} /></section>)}</div>
     </article>
   );
 }
@@ -111,7 +114,14 @@ export function Compare({ row, peers }) {
           Comparison unavailable. Try another company or refresh.
         </p>
       ) : result?.ticker === ticker && result.period === row.period ? (
+        <>
+        <div className="duel">{[row,result].map(item=><section key={item.ticker}>
+          <small>{names[item.ticker]} / NET MARGIN</small>
+          <strong>{fmt(item.net_margin_pct)}</strong>
+          <p>Revenue {fmt(item.revenue,"B")} · Profit {fmt(item.net_income,"B")}</p>
+        </section>)}</div>
         <Statement rows={[row, result]} />
+        </>
       ) : (
         <p role="status">Loading comparison…</p>
       )}

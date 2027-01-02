@@ -5,6 +5,9 @@ import React, { useEffect, useState, useRef, lazy, Suspense } from "react";
 import { ChartNoAxesCombined, RefreshCw, CalendarDays } from "lucide-react";
 import "@fontsource-variable/inter";
 import "./style.css";
+import "./prism.css";
+import "./edition.css";
+import Prism from "./components/Prism";
 
 import { fmt, date, names } from "./format";
 import { Banknote, Wallet, Percent, Landmark } from "lucide-react";
@@ -75,13 +78,17 @@ export default function App() {
   }
   return (
     <>
+      <svg className="contours" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="none">
+        <g>
+          {Array.from({length: 48}, (_, i) => (
+            <path key={i} d={`M -120 ${190+i*11} C 200 ${-320+i*18}, 370 ${910-i*9}, 720 ${460+i*2} S 1280 ${-100+i*22}, 1560 ${400-i*8}`}/>
+          ))}
+        </g>
+      </svg>
       <header>
         <div className="wrap flex items-center gap-3">
-          <ChartNoAxesCombined color="#69e6bb" size={32} />
-          <strong className="text-xl">MarketLens</strong>
-          <span className="hidden sm:block border-l border-slate-600 pl-5 ml-3 text-slate-300">
-            {combined ? "Financials & prices" : showPrices ? "Prices" : "Financials"}
-          </span>
+          <a className="brand" href="#dashboard" onClick={()=>window.scrollTo(0,0)}><ChartNoAxesCombined size={29}/>MarketLens</a>
+          <div className="mast"><a href="#health">Financial health</a><a href="#companies">Companies</a><a href="#research">Research</a><a href="#news">News</a></div>
           <button
             className="refresh ml-auto flex items-center gap-2"
             onClick={() => reload(revision + 1)}
@@ -92,9 +99,10 @@ export default function App() {
           <Theme />
         </div>
       </header>
-      <div className="shell">
+      {combined && <Prism/>}
+      <div className="shell" id="workspace">
         <Navigation page={page} />
-        <main className="min-w-0 py-6">
+        <main key={page} className="min-w-0 py-6" data-view={page}>
           {health ? (
             <Suspense fallback={<p role="status">Loading report...</p>}>
               {page === "research" ? <Research revision={revision} get={get} ticker={focus || ticker} select={setFocus} /> :
@@ -233,7 +241,7 @@ function Dashboard({
               negative={row.free_cash_flow < 0}
             />
           </div>
-          <div className="grid lg:grid-cols-2 gap-4 my-4">
+          <div className="overview-spread">
             <Suspense fallback={<p role="status">Loading chart…</p>}>
               <PerformanceChart history={history} />
             </Suspense>

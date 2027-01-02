@@ -58,7 +58,7 @@ export function Navigation({ page }) {
 }
 export function Theme() {
   const [dark, set] = useState(
-    () => localStorage.getItem("ml-theme") === "dark",
+    () => (localStorage.getItem("ml-theme") ?? (window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark",
   );
   useEffect(() => {
     document.documentElement.classList.toggle("night", dark);

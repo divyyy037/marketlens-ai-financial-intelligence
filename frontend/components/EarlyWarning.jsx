@@ -35,8 +35,8 @@ export default function EarlyWarning({ rows, ticker, choose }) {
     </div>
     <details>
       <summary className="cursor-pointer font-semibold">Compare all companies · {rows.filter(r => r.flags.length).length} with financial warnings</summary>
-      <div className="overflow-x-auto">
-        <table><thead><tr>{["Company","Quarter ended","Financial priority","Triggers","Forecast risks","Watchlist"].map(h => <th key={h}><Term>{h}</Term></th>)}</tr></thead>
+      <div className="filing-scroll">
+        <table className="warning-list"><thead><tr>{["Company","Quarter ended","Financial priority","Triggers","Forecast risks","Watchlist"].map(h => <th key={h}><Term>{h}</Term></th>)}</tr></thead>
         <tbody>{rows.map(r => <tr key={r.ticker}>
           <td><button className="underline" onClick={() => choose(r.ticker)}>{names[r.ticker]}</button></td>
           <td>{date(r.period)}</td><td><span className={"rounded px-2 py-1 " + color(r.priority)}>{r.priority}</span></td>

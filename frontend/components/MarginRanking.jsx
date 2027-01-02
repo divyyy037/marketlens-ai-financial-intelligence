@@ -26,10 +26,10 @@ export default function MarginRanking({ peers, row }) {
                 width: (Math.abs(r.net_margin_pct ?? 0) / scale) * 100 + "%",
                 background:
                   r.net_margin_pct < 0
-                    ? "#bf5344"
+                    ? "var(--ink)"
                     : r.ticker === row.ticker
-                      ? "#078675"
-                      : "#9bb5cc",
+                      ? "var(--ink)"
+                      : "var(--mid)",
               }}
             />
           </div>

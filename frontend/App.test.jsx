@@ -117,7 +117,7 @@ test("sorts by revenue in both directions", async () => {
   for (const company of ["Amazon", "Apple"]) {
     await user.click(button);
     expect(
-      within(screen.getAllByRole("row")[1]).getByText(company),
+      within(screen.getAllByRole("cell")[0]).getByText(company),
     ).toBeVisible();
   }
 });

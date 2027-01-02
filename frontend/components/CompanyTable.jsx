@@ -2,6 +2,7 @@ import Term from "./Term";
 import { useState } from "react";
 import { fmt, date, names } from "../format";
 export default function CompanyTable({ latest, row, select }) {
+  const [cards, setCards] = useState(false);
   const [query, setQuery] = useState("");
   const [order, setOrder] = useState({ key: "company", dir: 1 });
   const columns = [
@@ -39,10 +40,11 @@ export default function CompanyTable({ latest, row, select }) {
       return order.dir * (typeof x === "string" ? x.localeCompare(y) : x - y);
     });
   return (
-    <article>
+    <article className="directory">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2>Company comparison</h2>
         <div className="flex flex-wrap gap-2">
+          <button className="layout-switch" aria-pressed={cards} onClick={()=>setCards(!cards)}>{cards?"Table view":"Card view"}</button>
           <input
             type="search"
             placeholder="Search company or ticker"
@@ -63,9 +65,16 @@ export default function CompanyTable({ latest, row, select }) {
       <p>
         Latest available quarter for each company · Select a company to explore
       </p>
-      <div className="overflow-x-auto">
+      {cards ? <div className="directory-grid">{matches.map(r=>
+        <button key={r.ticker} onClick={()=>select(r.ticker)}>
+          <small>{date(r.period)} ↗</small><strong>{r.company}</strong>
+          <span>Sales <b>{fmt(r.revenue,"B")}</b></span>
+          <span>Growth <b>{fmt(r.revenue_growth_yoy_pct)}</b></span>
+          <span>Free cash flow <b>{fmt(r.free_cash_flow,"B")}</b></span>
+        </button>)}</div> : <div className="filing-scroll">
         <table>
           <thead>
+            <tr><th colSpan={2}>Filing</th><th colSpan={2}>Sales</th><th colSpan={2}>Profitability</th><th colSpan={2}>Cash and liquidity</th></tr>
             <tr>
               {[
                 "Company",
@@ -124,7 +133,7 @@ export default function CompanyTable({ latest, row, select }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </div>}
     </article>
   );
 }

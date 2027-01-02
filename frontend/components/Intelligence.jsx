@@ -37,7 +37,7 @@ export default function Intelligence({ report, ticker, select }) {
       <p>{latest.components_available}/4 score inputs · A dash means unavailable.</p>
       {latest.observations && <p className="my-2">{latest.observations}</p>}
       <details className="my-3"><summary className="cursor-pointer font-semibold">{r.name} · {r.history.length} quarterly statements</summary>
-        <div className="overflow-auto max-h-80"><table><thead><tr>
+        <div className="filing-scroll max-h-80"><table><thead><tr>
           {["Period","Revenue","Net income","Operating cash","Free cash","Margin","Cash margin","Liquidity","Equity / assets","Score"].map(h=><th key={h}><Term>{h}</Term></th>)}
         </tr></thead><tbody>{[...r.history].reverse().map(q=><tr key={q.period}>
           <td>{q.period}</td>{["revenue","net_income","operating_cash_flow","free_cash_flow"].map(k=><td key={k}>{fmt(q[k],"B")}{k==="operating_cash_flow" && q[k]!=null && q.observations?.includes("continuing operations") && " (ongoing business only)"}</td>)}

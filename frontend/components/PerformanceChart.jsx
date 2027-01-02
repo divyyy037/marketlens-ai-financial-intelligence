@@ -36,14 +36,14 @@ export default function PerformanceChart({ history }) {
           <Bar
             name="Revenue"
             dataKey="revenue"
-            fill="#172f49"
+            fill="var(--ink)"
             maxBarSize={48}
             radius={4}
           />
           <Bar
             name="Net income"
             dataKey="net_income"
-            fill="#119785"
+            fill="var(--mid)"
             maxBarSize={48}
             radius={4}
           />

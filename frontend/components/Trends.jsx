@@ -14,7 +14,7 @@ import { fmt, date } from "../format";
 export default function Trends({ history }) {
   const series = [...history].reverse();
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="trend-spread">
       {[
         ["Revenue growth", "%", [["revenue_growth_yoy_pct", "Year over year"]]],
         ["Free cash flow", "B", [["free_cash_flow", "USD billions"]]],
@@ -28,6 +28,7 @@ export default function Trends({ history }) {
         ],
       ].map(([title, unit, keys]) => (
         <article className="min-w-0" key={title}>
+          <div className="trend-values">{keys.map(([key,label])=><div key={key}><small>{label}</small><strong>{fmt(series.at(-1)?.[key],unit)}</strong></div>)}</div>
           <h2><Term>{title}</Term></h2>
           <p>
             All available quarters · {unit === "B" ? "USD billions" : "Percent"}
@@ -53,7 +54,7 @@ export default function Trends({ history }) {
                   key={key}
                   dataKey={key}
                   name={label}
-                  fill={i ? "#6395ee" : "#129989"}
+                  fill={i ? "var(--mid)" : "var(--ink)"}
                   maxBarSize={55}
                   radius={4}
                 />

@@ -15,14 +15,14 @@ export default function SimpleHealth({ company, outlook, warning }) {
   const scale = Math.max(1,...recent.map(r => Math.abs(r.net_income)));
   const signals = outlook?.signals;
   return <>
-    <article className="my-4">
+    <div className="health-spread"><article className="health-lead">
       <small>REPORTED RESULTS · {date(q.period)}</small>
       <h2>{profit(q.net_income)}</h2>
       <p>{company.name} reported {money(q.revenue)} in sales for the quarter.
         {" "}For every $100 in sales, the business {q.net_margin_pct < 0 ? "lost" : "kept"} ${Math.abs(q.net_margin_pct).toFixed(2)}.</p>
       {prior && <p className="mt-2">Same quarter last year · {profit(prior.net_income)} on sales of {money(prior.revenue)}.</p>}
       <div className="grid md:grid-cols-2 gap-5 mt-5">
-        <div><small><Term>FINANCIAL HEALTH</Term></small>
+        <div><div aria-hidden="true" className="score-ring" style={{"--score":(q.health_score??0)*3.6+"deg"}}/><small><Term>FINANCIAL HEALTH</Term></small>
           <h3 className="text-2xl font-bold">{q.health_score == null ? "Incomplete" : q.health_score + " / 100"}</h3>
           <p>Higher scores mean stronger results across profit, cash, upcoming bills and the value left after debts.</p>
           {q.observations?.includes("continuing operations") && <p>Cash figures cover only parts of the business still operating.</p>}
@@ -35,7 +35,7 @@ export default function SimpleHealth({ company, outlook, warning }) {
         </div>
       </div>
     </article>
-    <article className="my-4">
+    <article className="profit-tape">
       <h2>How has profit changed?</h2>
       <p>Each bar shows one quarter. Longer bars mean larger profits or losses. Read from oldest to newest.</p>
       {recent.map(r => <div className="grid grid-cols-[5rem_1fr_8rem] items-center gap-2 text-sm mt-3" key={r.period}>
@@ -48,7 +48,7 @@ export default function SimpleHealth({ company, outlook, warning }) {
         <span className="text-right">{money(r.net_income)}</span>
       </div>)}
       <p className="text-sm mt-3">Losses extend left. Profits extend right. Company financial years can differ from calendar years.</p>
-    </article>
+    </article></div>
     <div className="grid gap-4 md:grid-cols-2 my-4">
       <article>
         <small>WHAT TO WATCH</small>

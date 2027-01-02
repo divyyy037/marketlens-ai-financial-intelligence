@@ -76,7 +76,7 @@ export default function News({get,revision,focus,select}) {
     </label>
     <p>We check publisher names and article links against an approved list. Individual claims have not been independently fact-checked.</p>
     {!!report.unavailable?.length && <p role="status">Unavailable feeds · {report.unavailable.map(t=>names[t]||t).join(", ")}</p>}
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 my-5">
+    <div className="tone-strip">
       {Object.entries(tones).map(([key,label])=>{
         const n=key==="all"?rows.length:rows.filter(r=>r.sentiment===key).length;
         return <button key={key} aria-pressed={tone===key} className="text-left rounded-xl p-4 border"
@@ -88,9 +88,9 @@ export default function News({get,revision,focus,select}) {
       })}
     </div>
     <p>We measure how positive or negative a headline sounds. Only screened business news about one company can affect its separate experimental estimate. Rumours never change the score.</p>
-    <article className="my-4">
+    <article className="news-grid">
       {!visible.length && <p>No headlines match this selection.</p>}
-      {visible.slice(0,limit).map(r=><div key={r.url} className="py-4 border-b border-slate-400/20">
+      {visible.slice(0,limit).map((r,i)=><div key={r.url} className="news-item"><small>{String(i+1).padStart(2,"0")} / {i===0?"LEAD STORY":"BRIEF"}</small>
         <div className="flex flex-wrap gap-2 items-center mb-2 text-sm">
           <span className="rounded px-2 py-1 font-semibold" style={{background:colors[r.sentiment]+"24"}}>{tones[r.sentiment]}</span>
           <span className="font-semibold">{r.source_class} · {r.publisher}</span>

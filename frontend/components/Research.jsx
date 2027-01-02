@@ -106,7 +106,7 @@ export default function Research({get, revision, ticker, select}) {
     </div>
     {pdfState==="error" && <p role="alert">Could not create the PDF. Retry or download the text brief.</p>}
     {group.length===2 && <Comparison group={group} table={table}/>}
-    <Assistant key={group.map(x=>x.ticker).join("-")} records={records} companies={companies}/>
+    <div className="research-desk"><Assistant key={group.map(x=>x.ticker).join("-")} records={records} companies={companies}/>
     <article>
       <h2>{c.name} · Quarterly results</h2>
       {answers.slice(0,4).map(([q,a]) => <details key={c.ticker+q} open={q===answers[0][0]} className="py-3 border-b border-slate-400/30">
@@ -116,7 +116,7 @@ export default function Research({get, revision, ticker, select}) {
       <div className="mt-4"><small>STATEMENT SOURCES</small>
         {sources.map(s => <p key={s} className="mt-1 break-words">{s}</p>)}</div>
     </article>
-    <div className="grid lg:grid-cols-2 gap-4 mt-4">
+    </div><div className="research-notes">
       <article><small>ESTIMATE</small><h2>{answers[4][0]}</h2><p className="text-base leading-relaxed">{answers[4][1]}</p></article>
       <article><h2>Screened headlines</h2>
         {articles.length ? articles.map(a => <div key={a.url} className="mt-3">
