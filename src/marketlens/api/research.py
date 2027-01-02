@@ -29,6 +29,107 @@ def amounts(row):
     return values
 
 
+def operating_costs(query, companies, statements):
+    """Calculate from matching standalone quarters before asking the language model."""
+    q = query.question.lower()
+    if not re.search(
+        r"\b(op(?:erating|erational|erations?)\s+(?:costs?|expenses?|spending)|"
+        r"op\s*ex|costs? (?:of operations|to operate|of operating|to run))\b",
+        q,
+    ):
+        return None
+    monthly = bool(re.search(r"\b(monthly|month|mo)\b", q))
+    years = re.findall(r"20\d{2}", q)
+    quarters = re.findall(r"\bq[1-4]\b", q)
+    if (
+        len(years) > 1
+        or len(quarters) > 1
+        or (years and not quarters)
+        or re.search(
+            r"\b(last month|this month|actual monthly|months|quarters|annual|yearly|"
+            r"previous|last|next|forecast|daily|weekly|growth|trend|"
+            r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|"
+            r"aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b",
+            q,
+        )
+    ):
+        return {
+            "answer": "I can calculate operating costs for one fiscal quarter or its monthly average. "
+            "Try “monthly operating expenses in Q3 FY2027”. Individual months are unavailable.",
+            "sources": [],
+        }
+    lookup = {(r["ticker"], r["period"], r["adsh"]): r for r in statements}
+    replies, sources, records = [], [], []
+    for ticker in dict.fromkeys(query.tickers):
+        company = companies.get(ticker)
+        if not company:
+            continue
+        latest = next(
+            (
+                r
+                for r in reversed(company["history"])
+                if (not years or str(r["fy"]) == years[0])
+                and (not quarters or r["fp"].lower() == quarters[0])
+            ),
+            None,
+        )
+        if latest is None:
+            replies.append(f"{company['name']} · No matching fiscal quarter.")
+            continue
+        row = lookup.get((ticker, latest["period"], latest["adsh"]), latest)
+        title = f"{company['name']} · {latest['fp']} FY{latest['fy']} ended {latest['period']}"
+        if row.get("operating_income") is None:
+            replies.append(
+                title + "\nOperating income is missing, so I can't calculate operating costs."
+            )
+            continue
+        lines = [title]
+        for field, label in (
+            ("gross_profit", "Operating expenses excluding cost of sales"),
+            ("revenue", "Total operating costs including cost of sales"),
+        ):
+            if row.get(field) is None:
+                lines.append(f"{label} unavailable because {field.replace('_', ' ')} is missing.")
+                continue
+            total = row[field] - row["operating_income"]
+            value = total / (3 if monthly else 1)
+            lines.append(
+                f"{label} · USD {value / 1e6:,.2f} million"
+                + (" per month on average" if monthly else " for the quarter")
+            )
+            lines.append(
+                f"({field.replace('_', ' ')} − operating income)" + (" ÷ 3" if monthly else "")
+            )
+        replies.append("\n".join(lines))
+        sources.append(f"{company['name']} · {latest['period']} · SEC {latest['adsh']}")
+        records.append(
+            {
+                "company": company["name"],
+                "quarterly results": [
+                    {
+                        "FY": latest["fy"],
+                        "quarter": latest["fp"],
+                        "ended": latest["period"],
+                        **{
+                            k: row[k]
+                            for k in ("revenue", "gross_profit", "operating_income")
+                            if row.get(k) is not None
+                        },
+                    }
+                ],
+            }
+        )
+    if monthly and sources:
+        replies.append(
+            "These averages use three months per fiscal quarter. Actual monthly costs can vary."
+        )
+    return {
+        "answer": "\n\n".join(replies) or "No company records available.",
+        "sources": sources,
+        "records": records,
+    }
+
+
 def retrieve(company, question, outlook, articles):
     history = company["history"]
     years = set(re.findall(r"20\d{2}", question))
@@ -71,7 +172,9 @@ def retrieve(company, question, outlook, articles):
             ),
             None,
         )
-        if forecast and re.search(r"forecast|expect|next|future|predict|outlook", question, re.IGNORECASE):
+        if forecast and re.search(
+            r"forecast|expect|next|future|predict|outlook", question, re.IGNORECASE
+        ):
             facts["Next quarter estimate only"] = amounts(forecast)
         headlines = [
             a
@@ -80,7 +183,9 @@ def retrieve(company, question, outlook, articles):
             and not a.get("rumour")
             and a["relevance"]["score"] >= 1
         ][:2]
-        if headlines and re.search(r"news|headline|event|risk|why|sentiment", question, re.IGNORECASE):
+        if headlines and re.search(
+            r"news|headline|event|risk|why|sentiment", question, re.IGNORECASE
+        ):
             facts["Headlines only"] = [a["title"][:180] for a in headlines]
             sources.extend(
                 f"{a['publisher']} · {a['published'][:10]} · {a['title']}" for a in headlines
@@ -95,6 +200,7 @@ Use only supplied records for company claims. You may define financial concepts.
 If evidence is missing, say exactly what is missing. Never invent figures, causes,
 annual totals or news. Never recommend trades. Keep USD amounts in millions.
 Identify periods. Distinguish reported results, calculated scores and estimates.
+Answer only the requested metric. Never treat a health score as proof of no risk.
 Explain what the figures suggest without claiming certainty. No markdown."""
 
 
@@ -138,4 +244,8 @@ def explain(question, facts):
         text = json.load(response)["choices"][0]["message"]["content"].strip()
     if not text:
         raise ValueError("No explanation returned")
+    if re.search(
+        r"\b(no (?:financial )?risks?|risk[- ]free|zero (?:financial )?risk)\b", text, re.IGNORECASE
+    ):
+        return "Even a health score of 100 cannot rule out financial risk. Check the underlying figures below."
     return text

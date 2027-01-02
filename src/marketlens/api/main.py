@@ -13,7 +13,7 @@ from .integrated import integrated
 from .news_policy import POLICY, source_class, watchlist
 from .prices import prices
 from .relevance import relevance
-from .research import Question, explain, retrieve
+from .research import Question, explain, operating_costs, retrieve
 from .schemas import DatabaseHealth, ErrorResponse, Health, Home
 from .signals import read_news, scenario
 
@@ -84,6 +84,11 @@ def financial_health():
 def research(query: Question):
     data = json.loads(financial_health().body)
     companies = {c["ticker"]: c for c in data.get("intelligence", {}).get("rows", [])}
+    if any(t not in companies for t in query.tickers):
+        raise HTTPException(404, "Company history unavailable")
+    costs = operating_costs(query, companies, data.get("quarterly", []))
+    if costs is not None:
+        return {**costs, "calculated": True}
     try:
         articles = json.loads(news().body)["articles"]
     except HTTPException:

@@ -67,3 +67,33 @@ def test_current_ratio_uses_latest_and_correct_units():
     reply = explain(question, [facts])
     assert len(refs) == 1 and "SEC b" in refs[0]
     assert "$1.02 in short-term assets" in reply and "0.89" not in reply
+
+
+def test_operating_costs_use_matching_quarter_and_no_ai(monkeypatch):
+    client = TestClient(main.app)
+    report = {
+        "intelligence": {"rows": [company]},
+        "quarterly": [
+            dict(
+                company["history"][-1],
+                ticker="EX",
+                revenue=115844000000,
+                gross_profit=86676000000,
+                operating_income=77520000000,
+            )
+        ],
+    }
+    monkeypatch.setattr(main, "financial_health", lambda: JSONResponse(report))
+
+    def ask(q):
+        return client.post("/api/v1/research", json={"tickers": ["EX"], "question": q}).json()
+
+    for query in ["1 month operational cost", "monthly operating expenses", "OPEX per month"]:
+        reply = ask(query)
+        assert reply["calculated"] and "SEC b" in reply["sources"][0]
+        assert "3,052.00 million" in reply["answer"]
+        assert "12,774.67 million" in reply["answer"]
+    assert "Individual months" in ask("operating costs in March")["answer"]
+    assert "9,156.00 million" in ask("operating expenses Q1 FY2025")["answer"]
+    report["quarterly"][0]["adsh"] = "wrong"
+    assert "missing" in ask("monthly operating costs")["answer"]

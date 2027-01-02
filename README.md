@@ -1,11 +1,12 @@
 # MarketLens
 
-MarketLens brings SEC quarterly financials and daily stock prices together for ten
-companies. Explore profitability, liquidity, cash flow and post-filing price changes
-in a React dashboard served by FastAPI and MySQL. Phase 3 covers historical analysis
-and scheduled batch ingestion. [Phase 4.1](docs/phase4.md) assesses company profitability, revenue, liquidity, debt and cash generation.
+MarketLens explains financial health for 64 companies, including daily price
+analysis for a core group of ten. It combines SEC financial records, screened
+news, forecasts and a local research assistant.
 
-[Phase 3 architecture and validation](docs/phase3.md) · [Financial views](docs/financial_views.md) · [CI workflow](.github/workflows/ci.yml)
+[Deployment and interview walkthrough](docs/deployment.md) |
+[Data pipeline](docs/phase3.md) | [Financial views](docs/financial_views.md) |
+[Health scoring](docs/phase4.md) | [Continuous integration](.github/workflows/ci.yml)
 
 ## Company financial health
 

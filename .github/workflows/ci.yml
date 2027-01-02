@@ -66,6 +66,8 @@ jobs:
       - uses: actions/checkout@v6
       - name: Validate Compose configuration
         run: docker compose config --quiet
+      - name: Validate optional local research configuration
+        run: docker compose --profile research config --quiet
       - name: Build FastAPI and Nginx images
         run: docker compose build api frontend
       - name: Check API imports
