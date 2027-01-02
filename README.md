@@ -1,12 +1,59 @@
-# MarketLens
+![MarketLens — Company financial intelligence. Read beyond the numbers.](docs/marketlens.svg)
 
-MarketLens explains financial health for 64 companies, including daily price
-analysis for a core group of ten. It combines SEC financial records, screened
-news, forecasts and a local research assistant.
+[**Run the dashboard**](#run-the-dashboard) · [Deployment](docs/deployment.md) · [Data pipeline](docs/phase3.md) · [Health scoring](docs/phase4.md) · [CI runs](https://github.com/divyyy037/marketlens-ai-financial-intelligence/actions/workflows/ci.yml)
 
-[Deployment and interview walkthrough](docs/deployment.md) |
-[Data pipeline](docs/phase3.md) | [Financial views](docs/financial_views.md) |
-[Health scoring](docs/phase4.md) | [Continuous integration](.github/workflows/ci.yml)
+**Is the company making money, and how much of that money stays in the business?** MarketLens turns quarterly filings into plain-language answers. Compare companies, trace a figure back to its filing, and see what changed over time.
+
+| 64 companies | 10 core companies | Daily refresh |
+| :--- | :--- | :--- |
+| Financial health and forecasts | Price history alongside financial results | Scheduled checks for new data |
+
+## A quarter in one glance
+
+Apple · Quarter ended September 26, 2026 · Rounded figures from the dashboard
+
+| Sales | Profit after tax | Profit per $100 of sales |
+| ---: | ---: | ---: |
+| **$114.48 billion** | **$30.71 billion** | **$26.83** |
+
+Ask **“What were average monthly sales?”** The answer is about **$38.16 billion**. MarketLens divides the quarterly total by three. The actual sales for each individual month can differ.
+
+## Explore the application
+
+| Question | Where to look |
+| --- | --- |
+| Did profits grow faster than sales? | **Trends** compares results across reporting periods. |
+| Can the company cover upcoming bills? | **Financial health** shows the cash and assets available against short-term debts. |
+| How does it compare with a competitor? | **Compare** puts margins and financial ratios side by side. |
+| What could change the outlook? | **News** separates screened business reporting from unverified market chatter. |
+| Where did this figure come from? | **Company research** links answers to filing references and exports PDF briefs. |
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[SEC filings] --> B[Python and Spark]
+  C[Daily prices] --> B
+  B --> D[(MySQL)]
+  B --> E[Health scores and forecasts]
+  D --> F[FastAPI]
+  E --> F
+  G[Screened news] --> F
+  F --> H[React dashboard]
+```
+
+A formula scores current financial health. Random Forest estimates future financial results, and Logistic Regression flags possible losses. Forecasts are estimates. Missing inputs can leave a score blank.
+
+## Run the dashboard
+
+```bash
+git clone https://github.com/divyyy037/marketlens-ai-financial-intelligence.git
+cd marketlens-ai-financial-intelligence
+```
+
+Start with the [setup instructions](#quick-start) or see the [deployment guide](docs/deployment.md) for a prepared installation. Generated data, credentials and model files stay outside Git.
+
+[Financial views](docs/financial_views.md) · [Continuous integration](.github/workflows/ci.yml)
 
 ## Company financial health
 
