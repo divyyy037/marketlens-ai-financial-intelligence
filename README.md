@@ -6,6 +6,20 @@
 - Compare quarterly results with daily prices for **10 companies**.
 - Review screened news, ask questions about filings and download PDF reports.
 
+## How it works
+
+```mermaid
+flowchart LR
+  A[SEC filings] --> B[Python and Spark]
+  C[Daily prices] --> B
+  B --> D[(MySQL)]
+  B --> E[Health scores and forecasts]
+  D --> F[FastAPI]
+  E --> F
+  G[Screened news] --> F
+  F --> H[React dashboard]
+```
+
 ## Quick start
 
 For a fresh install, follow the [data setup guide](docs/phase3.md#first-installation) and [financial health setup](docs/phase4.md). With Docker running and data prepared, start the dashboard from PowerShell.
